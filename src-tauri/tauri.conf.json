@@ -1,0 +1,76 @@
+{
+    "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+    "productName": "FileTools",
+    "version": "0.1.0",
+    "identifier": "com.filetools.app",
+    "build": {
+        "frontendDist": "../web/dist",
+        "devUrl": "http://localhost:5173",
+        "beforeDevCommand": "cd web && npm run dev",
+        "beforeBuildCommand": "cd web && npm run build"
+    },
+    "app": {
+        "windows": [
+            {
+                "title": "FileTools - 文档工具箱",
+                "width": 1200,
+                "height": 800,
+                "minWidth": 800,
+                "minHeight": 600,
+                "resizable": true,
+                "fullscreen": false
+            }
+        ],
+        "security": {
+            "csp": "default-src 'self' asset: http://asset.localhost; script-src 'self' blob:; worker-src 'self' blob:; img-src 'self' asset: http://asset.localhost data: blob:; media-src 'self' asset: http://asset.localhost; connect-src 'self' asset: http://asset.localhost http://ipc.localhost; style-src 'self' 'unsafe-inline'; font-src 'self' data:",
+            "assetProtocol": {
+                "enable": true,
+                "scope": {
+                    "allow": [
+                        "$APPDATA/**",
+                        "$APPLOCALDATA/**",
+                        "$DOWNLOAD/**",
+                        "$DOCUMENT/**",
+                        "$DESKTOP/**"
+                    ],
+                    "deny": [],
+                    "requireLiteralLeadingDot": false
+                }
+            }
+        }
+    },
+    "bundle": {
+        "active": true,
+        "targets": ["nsis"],
+        "icon": [
+            "icons/32x32.png",
+            "icons/128x128.png",
+            "icons/128x128@2x.png",
+            "icons/icon.icns",
+            "icons/icon.ico"
+        ],
+        "resources": {
+            "../tools-bundle/packed/7z/": "tools/7z/",
+            "../tools-bundle/packed/poppler/": "tools/poppler/",
+            "../tools-bundle/packed/ffmpeg/": "tools/ffmpeg/",
+            "../tools-bundle/packed/python/": "tools/python/",
+            "../tools-bundle/packed/rapidocr/": "tools/rapidocr/",
+            "../tools-bundle/packed/fonts/": "tools/fonts/",
+            "../tools-bundle/packed/whisper/": "tools/whisper/",
+            "../tools-bundle/packed/libreoffice/": "tools/libreoffice/",
+            "../tools-bundle/packed/calibre/": "tools/calibre/",
+            "../tools-bundle/packed/playwright/": "tools/playwright/",
+            "../src-tauri/scripts/": "scripts/"
+        },
+        "windows": {
+            "nsis": {
+                "installMode": "currentUser",
+                "languages": ["SimpChinese", "English"],
+                "displayLanguageSelector": true
+            },
+            "webviewInstallMode": {
+                "type": "downloadBootstrapper"
+            }
+        }
+    }
+}

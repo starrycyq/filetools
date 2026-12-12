@@ -1,0 +1,308 @@
+/* ========== 首页 - 现代设计 ========== */
+
+.home-page-modern {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #fafbfc 0%, #ffffff 100%);
+}
+
+/* ========== Hero Section ========== */
+.hero-section {
+  padding: 80px 24px 60px;
+  text-align: center;
+}
+
+.hero-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.logo-wrapper {
+  margin-bottom: 32px;
+}
+
+.logo-main {
+  width: 140px;
+  height: 140px;
+  border-radius: 28px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.08);
+  background: white;
+  padding: 12px;
+  object-fit: contain;
+}
+
+.hero-title {
+  font-size: 56px;
+  font-weight: 800;
+  margin-bottom: 16px;
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-tagline {
+  font-size: 22px;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin-bottom: 12px;
+}
+
+.hero-subtitle {
+  font-size: 16px;
+  color: #6b7280;
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* ========== Apps Section ========== */
+.apps-section {
+  padding: 60px 24px 80px;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.apps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 32px;
+}
+
+/* ========== App Card - 精美卡片设计 ========== */
+.app-card-modern {
+  position: relative;
+  background: white;
+  border-radius: 24px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid #f0f0f5;
+}
+
+.app-card-modern:hover {
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.12);
+  border-color: transparent;
+}
+
+/* 渐变顶部条 */
+.card-gradient-bar {
+  height: 6px;
+  width: 100%;
+}
+
+/* 图标区域 */
+.card-icon-wrapper {
+  padding: 32px 32px 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.card-icon-bg {
+  width: 80px;
+  height: 80px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+/* 内容区域 */
+.card-content {
+  padding: 0 32px 32px;
+  position: relative;
+  z-index: 1;
+}
+
+.card-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 12px;
+  letter-spacing: -0.5px;
+}
+
+.card-description {
+  font-size: 15px;
+  color: #6b7280;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+/* 特性标签 */
+.card-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.feature-tag {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  background: #f8f9fd;
+  color: #4b5563;
+  border: 1px solid #e5e7eb;
+  transition: all 0.2s;
+}
+
+.app-card-modern:hover .feature-tag {
+  background: white;
+  border-color: currentColor;
+}
+
+/* 不同卡片的标签颜色 */
+.from-orange-500.to-red-500:hover ~ .feature-tag { color: #f97316; }
+.from-emerald-500.to-green-500:hover ~ .feature-tag { color: #10b981; }
+.from-purple-500.to-pink-500:hover ~ .feature-tag { color: #a855f7; }
+
+/* 操作按钮 */
+.card-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, #f8f9fd 0%, #ffffff 100%);
+  border-radius: 16px;
+  border: 1px solid #e5e7eb;
+  transition: all 0.3s;
+}
+
+.app-card-modern:hover .card-action {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: transparent;
+}
+
+.action-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: #4b5563;
+  transition: color 0.3s;
+}
+
+.app-card-modern:hover .action-text {
+  color: white;
+}
+
+.card-action svg {
+  color: #6b7280;
+  transition: all 0.3s;
+}
+
+.app-card-modern:hover .card-action svg {
+  color: white;
+  transform: translateX(4px);
+}
+
+/* 背景装饰图案 */
+.card-bg-pattern {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 200px;
+  height: 200px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.app-card-modern:hover .card-bg-pattern {
+  opacity: 0.1;
+}
+
+.pattern-gradient {
+  width: 100%;
+  height: 100%;
+}
+
+/* ========== Footer ========== */
+.footer-modern {
+  padding: 40px 24px;
+  border-top: 1px solid #e5e7eb;
+  background: linear-gradient(180deg, #ffffff 0%, #fafbfc 100%);
+}
+
+.footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.footer-badges {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  background: white;
+  border: 1px solid #e5e7eb;
+  color: #4b5563;
+}
+
+.badge.flame {
+  background: linear-gradient(135deg, #fff5f2 0%, #ffe8e0 100%);
+  border-color: #fed7aa;
+  color: #c2410c;
+}
+
+.badge.growth {
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  border-color: #bbf7d0;
+  color: #059669;
+}
+
+.copyright {
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 768px) {
+  .hero-title {
+    font-size: 36px;
+  }
+  
+  .hero-tagline {
+    font-size: 18px;
+  }
+  
+  .apps-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .footer-badges {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+/* ========== 渐变工具类 ========== */
+.from-orange-500.to-red-500 {
+  background: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+}
+
+.from-emerald-500.to-green-500 {
+  background: linear-gradient(135deg, #10b981 0%, #22c55e 100%);
+}
+
+.from-purple-500.to-pink-500 {
+  background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+}

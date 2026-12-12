@@ -1,0 +1,289 @@
+/* 全局样式 */
+
+/* 工具类 */
+.qc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--qc-radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--qc-motion-fast) var(--qc-ease-default);
+  white-space: nowrap;
+}
+
+.qc-btn-primary {
+  background: var(--qc-gradient);
+  color: white;
+  box-shadow: var(--qc-shadow-soft);
+}
+
+.qc-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--qc-shadow-float);
+}
+
+.qc-btn-secondary {
+  background: white;
+  color: var(--qc-primary);
+  border: 1px solid var(--qc-primary);
+}
+
+.qc-btn-secondary:hover {
+  background: var(--qc-primary-light);
+}
+
+.qc-card {
+  background: white;
+  border-radius: var(--qc-radius-lg);
+  padding: var(--qc-spacing-lg);
+  box-shadow: var(--qc-shadow-soft);
+  transition: all var(--qc-motion-normal) var(--qc-ease-default);
+}
+
+.qc-card:hover {
+  box-shadow: var(--qc-shadow-float);
+  transform: translateY(-4px);
+}
+
+.qc-gradient-text {
+  background: var(--qc-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.qc-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--qc-radius-full);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.qc-tag-flame {
+  background: var(--qc-flame-100);
+  color: var(--qc-flame-700);
+}
+
+.qc-tag-growth {
+  background: var(--qc-growth-100);
+  color: var(--qc-growth-700);
+}
+
+.qc-tag-brand {
+  background: linear-gradient(135deg, var(--qc-flame-100) 0%, var(--qc-growth-100) 100%);
+  color: var(--qc-neutral-700);
+}
+
+/* 布局类 */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--qc-spacing-lg);
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.gap-sm {
+  gap: var(--qc-spacing-sm);
+}
+
+.gap-md {
+  gap: var(--qc-spacing-md);
+}
+
+.gap-lg {
+  gap: var(--qc-spacing-lg);
+}
+
+.gap-xl {
+  gap: var(--qc-spacing-xl);
+}
+
+.grid {
+  display: grid;
+}
+
+.grid-cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.gap-2xl {
+  gap: var(--qc-spacing-2xl);
+}
+
+/* 文字类 */
+.text-center {
+  text-align: center;
+}
+
+.text-sm {
+  font-size: 14px;
+}
+
+.text-lg {
+  font-size: 18px;
+}
+
+.text-xl {
+  font-size: 20px;
+}
+
+.text-2xl {
+  font-size: 24px;
+}
+
+.text-3xl {
+  font-size: 30px;
+}
+
+.font-medium {
+  font-weight: 500;
+}
+
+.font-semibold {
+  font-weight: 600;
+}
+
+.font-bold {
+  font-weight: 700;
+}
+
+.text-muted {
+  color: var(--qc-neutral-500);
+}
+
+/* 间距类 */
+.mt-lg {
+  margin-top: var(--qc-spacing-lg);
+}
+
+.mt-xl {
+  margin-top: var(--qc-spacing-xl);
+}
+
+.mt-2xl {
+  margin-top: var(--qc-spacing-2xl);
+}
+
+.mb-lg {
+  margin-bottom: var(--qc-spacing-lg);
+}
+
+.p-lg {
+  padding: var(--qc-spacing-lg);
+}
+
+.p-xl {
+  padding: var(--qc-spacing-xl);
+}
+
+/* 动画类 */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s var(--qc-ease-grow);
+}
+
+.animate-pulse {
+  animation: pulse 2s var(--qc-ease-default) infinite;
+}
+
+.animate-grow {
+  animation: grow 0.5s var(--qc-ease-grow);
+}
+
+/* Header 样式 */
+.qc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--qc-spacing-lg) var(--qc-spacing-xl);
+  background: white;
+  box-shadow: var(--qc-shadow-soft);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.qc-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--qc-spacing-md);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.qc-logo img {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--qc-radius-md);
+}
+
+.qc-nav {
+  display: flex;
+  gap: var(--qc-spacing-lg);
+}
+
+.qc-nav a {
+  color: var(--qc-neutral-600);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color var(--qc-motion-fast);
+}
+
+.qc-nav a:hover {
+  color: var(--qc-primary);
+}

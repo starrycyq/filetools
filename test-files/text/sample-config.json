@@ -1,0 +1,16 @@
+{
+  "name": "FileTools",
+  "version": "0.1.0",
+  "tools": [
+    "pdf",
+    "image",
+    "video",
+    "audio",
+    "text",
+    "file"
+  ],
+  "settings": {
+    "theme": "dark",
+    "language": "zh-CN"
+  }
+}

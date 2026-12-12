@@ -1,0 +1,4 @@
+- 使用说明.txt：本目录包含用于测试 FileTools 工具箱的示例文件。
+- test-demo.txt：用于测试文本工具（编码转换、查找替换、字数统计等）。
+- test-sample.csv：用于测试 CSV 解析和文本处理。
+- test-demo.md：用于测试 Markdown 转 HTML 和文档处理。

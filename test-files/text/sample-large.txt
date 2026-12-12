@@ -1,0 +1,143 @@
+Line 1: The quick brown fox jumps over the lazy dog.
+Line 2: The quick brown fox jumps over the lazy dog.
+Line 3: The quick brown fox jumps over the lazy dog.
+Line 3: Duplicate line for testing.
+Line 4: The quick brown fox jumps over the lazy dog.
+Line 5: The quick brown fox jumps over the lazy dog.
+Line 6: The quick brown fox jumps over the lazy dog.
+Line 6: Duplicate line for testing.
+Line 7: The quick brown fox jumps over the lazy dog.
+Line 8: The quick brown fox jumps over the lazy dog.
+Line 9: The quick brown fox jumps over the lazy dog.
+Line 9: Duplicate line for testing.
+Line 10: The quick brown fox jumps over the lazy dog.
+Line 10: 这是第10行中文测试文本。
+Line 11: The quick brown fox jumps over the lazy dog.
+Line 12: The quick brown fox jumps over the lazy dog.
+Line 12: Duplicate line for testing.
+Line 13: The quick brown fox jumps over the lazy dog.
+Line 14: The quick brown fox jumps over the lazy dog.
+Line 15: The quick brown fox jumps over the lazy dog.
+Line 15: Duplicate line for testing.
+Line 16: The quick brown fox jumps over the lazy dog.
+Line 17: The quick brown fox jumps over the lazy dog.
+Line 18: The quick brown fox jumps over the lazy dog.
+Line 18: Duplicate line for testing.
+Line 19: The quick brown fox jumps over the lazy dog.
+Line 20: The quick brown fox jumps over the lazy dog.
+Line 20: 这是第20行中文测试文本。
+Line 21: The quick brown fox jumps over the lazy dog.
+Line 21: Duplicate line for testing.
+Line 22: The quick brown fox jumps over the lazy dog.
+Line 23: The quick brown fox jumps over the lazy dog.
+Line 24: The quick brown fox jumps over the lazy dog.
+Line 24: Duplicate line for testing.
+Line 25: The quick brown fox jumps over the lazy dog.
+Line 26: The quick brown fox jumps over the lazy dog.
+Line 27: The quick brown fox jumps over the lazy dog.
+Line 27: Duplicate line for testing.
+Line 28: The quick brown fox jumps over the lazy dog.
+Line 29: The quick brown fox jumps over the lazy dog.
+Line 30: The quick brown fox jumps over the lazy dog.
+Line 30: 这是第30行中文测试文本。
+Line 30: Duplicate line for testing.
+Line 31: The quick brown fox jumps over the lazy dog.
+Line 32: The quick brown fox jumps over the lazy dog.
+Line 33: The quick brown fox jumps over the lazy dog.
+Line 33: Duplicate line for testing.
+Line 34: The quick brown fox jumps over the lazy dog.
+Line 35: The quick brown fox jumps over the lazy dog.
+Line 36: The quick brown fox jumps over the lazy dog.
+Line 36: Duplicate line for testing.
+Line 37: The quick brown fox jumps over the lazy dog.
+Line 38: The quick brown fox jumps over the lazy dog.
+Line 39: The quick brown fox jumps over the lazy dog.
+Line 39: Duplicate line for testing.
+Line 40: The quick brown fox jumps over the lazy dog.
+Line 40: 这是第40行中文测试文本。
+Line 41: The quick brown fox jumps over the lazy dog.
+Line 42: The quick brown fox jumps over the lazy dog.
+Line 42: Duplicate line for testing.
+Line 43: The quick brown fox jumps over the lazy dog.
+Line 44: The quick brown fox jumps over the lazy dog.
+Line 45: The quick brown fox jumps over the lazy dog.
+Line 45: Duplicate line for testing.
+Line 46: The quick brown fox jumps over the lazy dog.
+Line 47: The quick brown fox jumps over the lazy dog.
+Line 48: The quick brown fox jumps over the lazy dog.
+Line 48: Duplicate line for testing.
+Line 49: The quick brown fox jumps over the lazy dog.
+Line 50: The quick brown fox jumps over the lazy dog.
+Line 50: 这是第50行中文测试文本。
+Line 51: The quick brown fox jumps over the lazy dog.
+Line 51: Duplicate line for testing.
+Line 52: The quick brown fox jumps over the lazy dog.
+Line 53: The quick brown fox jumps over the lazy dog.
+Line 54: The quick brown fox jumps over the lazy dog.
+Line 54: Duplicate line for testing.
+Line 55: The quick brown fox jumps over the lazy dog.
+Line 56: The quick brown fox jumps over the lazy dog.
+Line 57: The quick brown fox jumps over the lazy dog.
+Line 57: Duplicate line for testing.
+Line 58: The quick brown fox jumps over the lazy dog.
+Line 59: The quick brown fox jumps over the lazy dog.
+Line 60: The quick brown fox jumps over the lazy dog.
+Line 60: 这是第60行中文测试文本。
+Line 60: Duplicate line for testing.
+Line 61: The quick brown fox jumps over the lazy dog.
+Line 62: The quick brown fox jumps over the lazy dog.
+Line 63: The quick brown fox jumps over the lazy dog.
+Line 63: Duplicate line for testing.
+Line 64: The quick brown fox jumps over the lazy dog.
+Line 65: The quick brown fox jumps over the lazy dog.
+Line 66: The quick brown fox jumps over the lazy dog.
+Line 66: Duplicate line for testing.
+Line 67: The quick brown fox jumps over the lazy dog.
+Line 68: The quick brown fox jumps over the lazy dog.
+Line 69: The quick brown fox jumps over the lazy dog.
+Line 69: Duplicate line for testing.
+Line 70: The quick brown fox jumps over the lazy dog.
+Line 70: 这是第70行中文测试文本。
+Line 71: The quick brown fox jumps over the lazy dog.
+Line 72: The quick brown fox jumps over the lazy dog.
+Line 72: Duplicate line for testing.
+Line 73: The quick brown fox jumps over the lazy dog.
+Line 74: The quick brown fox jumps over the lazy dog.
+Line 75: The quick brown fox jumps over the lazy dog.
+Line 75: Duplicate line for testing.
+Line 76: The quick brown fox jumps over the lazy dog.
+Line 77: The quick brown fox jumps over the lazy dog.
+Line 78: The quick brown fox jumps over the lazy dog.
+Line 78: Duplicate line for testing.
+Line 79: The quick brown fox jumps over the lazy dog.
+Line 80: The quick brown fox jumps over the lazy dog.
+Line 80: 这是第80行中文测试文本。
+Line 81: The quick brown fox jumps over the lazy dog.
+Line 81: Duplicate line for testing.
+Line 82: The quick brown fox jumps over the lazy dog.
+Line 83: The quick brown fox jumps over the lazy dog.
+Line 84: The quick brown fox jumps over the lazy dog.
+Line 84: Duplicate line for testing.
+Line 85: The quick brown fox jumps over the lazy dog.
+Line 86: The quick brown fox jumps over the lazy dog.
+Line 87: The quick brown fox jumps over the lazy dog.
+Line 87: Duplicate line for testing.
+Line 88: The quick brown fox jumps over the lazy dog.
+Line 89: The quick brown fox jumps over the lazy dog.
+Line 90: The quick brown fox jumps over the lazy dog.
+Line 90: 这是第90行中文测试文本。
+Line 90: Duplicate line for testing.
+Line 91: The quick brown fox jumps over the lazy dog.
+Line 92: The quick brown fox jumps over the lazy dog.
+Line 93: The quick brown fox jumps over the lazy dog.
+Line 93: Duplicate line for testing.
+Line 94: The quick brown fox jumps over the lazy dog.
+Line 95: The quick brown fox jumps over the lazy dog.
+Line 96: The quick brown fox jumps over the lazy dog.
+Line 96: Duplicate line for testing.
+Line 97: The quick brown fox jumps over the lazy dog.
+Line 98: The quick brown fox jumps over the lazy dog.
+Line 99: The quick brown fox jumps over the lazy dog.
+Line 99: Duplicate line for testing.
+Line 100: The quick brown fox jumps over the lazy dog.
+Line 100: 这是第100行中文测试文本。

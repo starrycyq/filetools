@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>动画测试</title>
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+    color: white;
+    font-family: sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.box {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(45deg, #e94560, #f5a623);
+    border-radius: 12px;
+    animation: moveRotate 3s ease-in-out infinite;
+    margin: 20px;
+}
+@keyframes moveRotate {
+    0%   { transform: translateX(-200px) rotate(0deg); }
+    50%  { transform: translateX(200px) rotate(180deg); }
+    100% { transform: translateX(-200px) rotate(360deg); }
+}
+.title {
+    font-size: 48px;
+    font-weight: bold;
+    animation: fadeInOut 2s ease-in-out infinite;
+}
+@keyframes fadeInOut {
+    0%, 100% { opacity: 0.3; }
+    50%      { opacity: 1; }
+}
+</style>
+</head>
+<body>
+<div class="title">FileTools 动态视频测试</div>
+<div class="box"></div>
+</body>
+</html>

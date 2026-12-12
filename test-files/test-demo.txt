@@ -1,0 +1,7 @@
+Hello, FileTools!
+你好，世界！
+This is a test file for FileTools demo.
+Line 4: Testing find and replace
+Line 5: Testing encoding conversion
+Line 6: Testing word count
+FileTools is a powerful document toolkit.
