@@ -27,6 +27,17 @@ jobs:
       - name: Install frontend dependencies
         run: cd web && npm install
 
+      - name: Build frontend
+        run: cd web && npm run build
+
+      - name: Create resource directories (for tauri-build)
+        shell: pwsh
+        run: |
+          $dirs = @("7z","poppler","ffmpeg","python","rapidocr","fonts","whisper","libreoffice","calibre","playwright")
+          foreach ($d in $dirs) {
+            New-Item -ItemType Directory -Path "tools-bundle/packed/$d" -Force | Out-Null
+          }
+
       - name: Build Rust release
         run: cd src-tauri && cargo build --release
 
