@@ -37,7 +37,7 @@ $calibreMsi = Join-Path $toolsDir "calibre-64bit.msi"
 
 function Download-File {
     param($Url, $OutPath)
-    if (Test-Path $OutPath -and !$Force) {
+    if ((Test-Path $OutPath) -and -not $Force) {
         Write-Host "  已存在，跳过: $(Split-Path $OutPath -Leaf)" -ForegroundColor DarkGray
         return $true
     }
@@ -146,7 +146,7 @@ Write-Host ""
 Write-Host "ﾻ LibreOffice" -ForegroundColor Magenta
 $loDir = Join-Path $toolsDir "libreoffice"
 New-Item -ItemType Directory -Path $loDir -Force | Out-Null
-if (Test-Path (Join-Path $loDir "program\soffice.exe") -and !$Force) {
+if ((Test-Path (Join-Path $loDir "program\soffice.exe")) -and -not $Force) {
     Write-Host "  LibreOffice 已存在，跳过" -ForegroundColor DarkGray
 } else {
     if (Download-File $loUrl $loMsi) {
@@ -179,7 +179,7 @@ Write-Host ""
 Write-Host "ﾻ Calibre" -ForegroundColor Magenta
 $calibreDir = Join-Path $toolsDir "calibre"
 New-Item -ItemType Directory -Path $calibreDir -Force | Out-Null
-if (Test-Path (Join-Path $calibreDir "ebook-convert.exe") -and !$Force) {
+if ((Test-Path (Join-Path $calibreDir "ebook-convert.exe")) -and -not $Force) {
     Write-Host "  Calibre 已存在，跳过" -ForegroundColor DarkGray
 } else {
     if (Download-File $calibreUrl $calibreMsi) {
@@ -265,7 +265,7 @@ $rapidocrModels = @(
 Write-Host "  下载 ONNX 模型文件..." -ForegroundColor Yellow
 foreach ($model in $rapidocrModels) {
     $modelPath = Join-Path $modelsDir $model.Name
-    if (Test-Path $modelPath -and !$Force) {
+    if ((Test-Path $modelPath) -and -not $Force) {
         Write-Host "    已存在，跳过: $($model.Name)" -ForegroundColor DarkGray
     } else {
         if (Download-File $model.Url $modelPath) {
