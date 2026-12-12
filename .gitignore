@@ -6,10 +6,11 @@ src-tauri/target/
 src-tauri/gen/
 
 # Bundled tools (large binaries, 3GB+)
-# 排除大二进制，但保留 Python 脚本（OCR/Whisper 引擎）
+# 排除大二进制，但保留 Python 脚本和字体（编译时需要）
 tools-bundle/packed/**
 !tools-bundle/packed/**/*.py
 !tools-bundle/packed/**/*.md
+!tools-bundle/packed/fonts/**
 
 # Installer output (794MB+)
 dist-installer/
