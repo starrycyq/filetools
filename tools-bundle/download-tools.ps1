@@ -121,16 +121,16 @@ New-Item -ItemType Directory -Path $popplerDir -Force | Out-Null
 $popplerRelease = Get-LatestGitHubRelease "oschwartz10612/poppler-windows" ""
 if ($popplerRelease -and $popplerRelease.Tag -match "^v(\d+\.\d+\.\d+)-(\d+)$") {
     $popplerVer = "$($Matches[1])-$($Matches[2])"
-    $popplerZipName = "Release-$($Matches[1]).zip"
+    $popplerZipName = "Release-$popplerVer.zip"
     $popplerZip = Join-Path $toolsDir "poppler-$popplerVer.zip"
     $popplerUrl = "https://github.com/oschwartz10612/poppler-windows/releases/download/$($popplerRelease.Tag)/$popplerZipName"
     $popplerInnerDir = "poppler-$($Matches[1])/Library/bin"
 } else {
-    # fallback
-    $popplerVer = "26.02.0-0"
+    # fallback (hardcoded known-good URL)
+    $popplerVer = "26.09.0-0"
     $popplerZip = Join-Path $toolsDir "poppler-$popplerVer.zip"
-    $popplerUrl = "https://github.com/oschwartz10612/poppler-windows/releases/download/v$popplerVer/Release-$($popplerVer.Split('-')[0]).zip"
-    $popplerInnerDir = "poppler-$($popplerVer.Split('-')[0])/Library/bin"
+    $popplerUrl = "https://github.com/oschwartz10612/poppler-windows/releases/download/v$popplerVer/Release-$popplerVer.zip"
+    $popplerInnerDir = "poppler-26.09.0/Library/bin"
 }
 if (Download-File $popplerUrl $popplerZip) {
     $popplerBinaries = @(
