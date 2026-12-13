@@ -25,8 +25,7 @@ $loVersion = "26.8.3"
 $loUrl = "https://download.documentfoundation.org/libreoffice/stable/$loVersion/win/x86_64/LibreOffice_${loVersion}_Win_x86-64.msi"
 $loMsi = Join-Path $toolsDir "LibreOffice_${loVersion}_Win_x86-64.msi"
 
-# --- Calibre ---
-$calibreUrl = "https://github.com/kovidgoyal/calibre/releases/download/v9.20.0/calibre-64bit-9.20.0.msi"
+# --- Calibre (auto-detect latest version) ---
 $calibreMsi = Join-Path $toolsDir "calibre-64bit.msi"
 
 # --- Python ---
@@ -35,9 +34,23 @@ $pythonZip = Join-Path $toolsDir "python-3.12.3-embed-amd64.zip"
 $getPipUrl = "https://bootstrap.pypa.io/get-pip.py"
 $getPipPath = Join-Path $toolsDir "get-pip.py"
 
-# --- Playwright (pip 安装，不下载安装包) ---
-
 # ============================================================================
+# 函数
+# ============================================================================
+
+function Get-LatestGitHubReleaseUrl {
+    param($Repo, $Pattern)
+    try {
+        $apiUrl = "https://api.github.com/repos/$Repo/releases/latest"
+        $release = Invoke-RestMethod -Uri $apiUrl -UseBasicParsing
+        $asset = $release.assets | Where-Object { $_.name -match $Pattern } | Select-Object -First 1
+        if ($asset) { return $asset.browser_download_url }
+        # 如果没匹配到 asset，尝试从 tag_name 构建 URL
+        return $release.tag_name
+    } catch {
+        return $null
+    }
+}
 # 函数
 # ============================================================================
 
@@ -101,15 +114,29 @@ Write-Host ""
 Write-Host "ﾻ Poppler" -ForegroundColor Magenta
 $popplerDir = Join-Path $toolsDir "poppler"
 New-Item -ItemType Directory -Path $popplerDir -Force | Out-Null
-$popplerZip = Join-Path $toolsDir "poppler-26.09.0.zip"
-if (Download-File "https://github.com/oschwartz10612/poppler-windows/releases/download/v26.09.0-0/Release-26.09.0.zip" $popplerZip) {
+# 自动检测最新 Poppler 版本
+$popplerTag = Get-LatestGitHubReleaseUrl "oschwartz10612/poppler-windows" ""
+if ($popplerTag -and $popplerTag -match "^v(\d+\.\d+\.\d+)-(\d+)$") {
+    $popplerVer = "$($Matches[1])-$($Matches[2])"
+    $popplerZipName = "Release-$($Matches[1]).zip"
+    $popplerZip = Join-Path $toolsDir "poppler-$popplerVer.zip"
+    $popplerUrl = "https://github.com/oschwartz10612/poppler-windows/releases/download/$popplerTag/$popplerZipName"
+    $popplerInnerDir = "poppler-$($Matches[1])/Library/bin"
+} else {
+    # fallback
+    $popplerVer = "26.02.0-0"
+    $popplerZip = Join-Path $toolsDir "poppler-$popplerVer.zip"
+    $popplerUrl = "https://github.com/oschwartz10612/poppler-windows/releases/download/v$popplerVer/Release-$($popplerVer.Split('-')[0]).zip"
+    $popplerInnerDir = "poppler-$($popplerVer.Split('-')[0])/Library/bin"
+}
+if (Download-File $popplerUrl $popplerZip) {
     $popplerBinaries = @(
-        "poppler-26.09.0/Library/bin/pdftoppm.exe",
-        "poppler-26.09.0/Library/bin/pdftocairo.exe",
-        "poppler-26.09.0/Library/bin/pdftotext.exe",
-        "poppler-26.09.0/Library/bin/pdfinfo.exe",
-        "poppler-26.09.0/Library/bin/pdftools.dll",
-        "poppler-26.09.0/Library/bin/pdftoppm.dll"
+        "$popplerInnerDir/pdftoppm.exe",
+        "$popplerInnerDir/pdftocairo.exe",
+        "$popplerInnerDir/pdftotext.exe",
+        "$popplerInnerDir/pdfinfo.exe",
+        "$popplerInnerDir/pdftools.dll",
+        "$popplerInnerDir/pdftoppm.dll"
     )
     Expand-ZipFile -ZipPath $popplerZip -Destination $popplerDir -Filter $popplerBinaries
 }
@@ -188,6 +215,17 @@ New-Item -ItemType Directory -Path $calibreDir -Force | Out-Null
 if ((Test-Path (Join-Path $calibreDir "ebook-convert.exe")) -and -not $Force) {
     Write-Host "  Calibre 已存在，跳过" -ForegroundColor DarkGray
 } else {
+    # 自动检测最新 Calibre 版本
+    $calibreTag = Get-LatestGitHubReleaseUrl "kovidgoyal/calibre" "calibre-64bit.*\.msi"
+    if ($calibreTag -and $calibreTag -match "^v(\d+\.\d+\.\d+)$") {
+        $calibreVer = $Matches[1]
+        $calibreUrl = "https://github.com/kovidgoyal/calibre/releases/download/v$calibreVer/calibre-64bit-$calibreVer.msi"
+        Write-Host "  最新版本: v$calibreVer" -ForegroundColor DarkGray
+    } else {
+        # fallback
+        $calibreVer = "9.20.0"
+        $calibreUrl = "https://github.com/kovidgoyal/calibre/releases/download/v$calibreVer/calibre-64bit-$calibreVer.msi"
+    }
     if (Download-File $calibreUrl $calibreMsi) {
         Write-Host "  静默安装 Calibre..." -ForegroundColor Yellow
         $calibreTempInstall = Join-Path $env:TEMP "calibre-temp-install"
@@ -197,16 +235,14 @@ if ((Test-Path (Join-Path $calibreDir "ebook-convert.exe")) -and -not $Force) {
         Write-Host "  msiexec $msiArgs" -ForegroundColor DarkGray
         Start-Process msiexec -ArgumentList $msiArgs -Wait -NoNewWindow
         Start-Sleep -Seconds 5
-        # 复制 ebook-convert.exe 和相关文件
-        $calibreBin = Join-Path $calibreInstallDir "ebook-convert.exe"
-        if (Test-Path $calibreBin) {
-            Copy-Item $calibreBin $calibreDir -Force
-            # 复制 Calibre 的 bin 目录中的 DLL 和依赖
-            $calibreSrcBin = Join-Path $calibreInstallDir "bin"
-            if (Test-Path $calibreSrcBin) {
-                Get-ChildItem $calibreSrcBin -Filter "*.dll" | ForEach-Object {
-                    Copy-Item $_.FullName $calibreDir -Force
-                }
+        # 递归搜索 ebook-convert.exe
+        $calibreBin = Get-ChildItem $calibreTempInstall -Recurse -Filter "ebook-convert.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($calibreBin) {
+            Copy-Item $calibreBin.FullName $calibreDir -Force
+            # 复制 ebook-convert.exe 所在目录的所有 DLL
+            $srcDir = Split-Path $calibreBin.FullName
+            Get-ChildItem $srcDir -Filter "*.dll" | ForEach-Object {
+                Copy-Item $_.FullName $calibreDir -Force
             }
             Write-Host "  ✓ ebook-convert.exe 已复制" -ForegroundColor Green
         } else {
@@ -225,7 +261,16 @@ Write-Host "ﾻ Python" -ForegroundColor Magenta
 $pythonDir = Join-Path $toolsDir "python"
 New-Item -ItemType Directory -Path $pythonDir -Force | Out-Null
 if (Download-File $pythonUrl $pythonZip) {
-    Expand-ZipFile -ZipPath $pythonZip -Destination $pythonDir -Filter "python.exe","python311.dll","python312.dll","python3.dll","vcruntime140.dll","vcruntime140_1.dll","libcrypto-3.dll","libffi-8.dll","libssl-3.dll","sqlite3.dll","select.pyd","unicodedata.pyd","winsound.pyd","_asyncio.pyd","_bz2.pyd","_ctypes.pyd","_decimal.pyd","_elementtree.pyd","_hashlib.pyd","_lzma.pyd","_multiprocessing.pyd","_overlapped.pyd","_queue.pyd","_socket.pyd","_sqlite3.pyd","_ssl.pyd","_uuid.pyd","_zoneinfo.pyd","_wmi.pyd","pyexpat.pyd","zlib.dll"
+    # 解压整个 zip（embed 版自带 python312._pth 等所有文件）
+    Expand-ZipFile -ZipPath $pythonZip -Destination $pythonDir -Filter "*"
+    # 修复 python312._pth：取消注释 import site，否则 pip 无法工作
+    $pthFile = Get-ChildItem $pythonDir -Filter "python*._pth" | Select-Object -First 1
+    if ($pthFile) {
+        $content = Get-Content $pthFile.FullName
+        $content = $content -replace '^#import site', 'import site'
+        Set-Content $pthFile.FullName $content
+        Write-Host "  ✓ 已启用 import site" -ForegroundColor Green
+    }
     # 下载 get-pip.py 并安装 pip
     Write-Host "  下载 get-pip.py..." -ForegroundColor Yellow
     if (Download-File $getPipUrl $getPipPath) {
@@ -278,34 +323,10 @@ Write-Host ""
 # ============================================================================
 Write-Host "ﾻ RapidOCR 引擎" -ForegroundColor Magenta
 $rapidocrDir = Join-Path $toolsDir "rapidocr"
-$modelsDir = Join-Path $rapidocrDir "models"
 $scriptsDir = Join-Path $rapidocrDir "scripts"
-New-Item -ItemType Directory -Path $modelsDir -Force | Out-Null
 New-Item -ItemType Directory -Path $scriptsDir -Force | Out-Null
 
-# 下载模型文件
-$rapidocrModels = @(
-    @{ Name = "ch_PP-OCRv4_det_infer.onnx"; Url = "https://github.com/RapidAI/RapidOCR/releases/download/v1.3.24/ch_PP-OCRv4_det_infer.onnx" },
-    @{ Name = "ch_ppocr_mobile_v2.0_cls_infer.onnx"; Url = "https://github.com/RapidAI/RapidOCR/releases/download/v1.3.24/ch_ppocr_mobile_v2.0_cls_infer.onnx" },
-    @{ Name = "ch_PP-OCRv4_rec_infer.onnx"; Url = "https://github.com/RapidAI/RapidOCR/releases/download/v1.3.24/ch_PP-OCRv4_rec_infer.onnx" },
-    @{ Name = "ppocr_keys_v1.txt"; Url = "https://github.com/RapidAI/RapidOCR/releases/download/v1.3.24/ppocr_keys_v1.txt" }
-)
-
-Write-Host "  下载 ONNX 模型文件..." -ForegroundColor Yellow
-foreach ($model in $rapidocrModels) {
-    $modelPath = Join-Path $modelsDir $model.Name
-    if ((Test-Path $modelPath) -and -not $Force) {
-        Write-Host "    已存在，跳过: $($model.Name)" -ForegroundColor DarkGray
-    } else {
-        if (Download-File $model.Url $modelPath) {
-            Write-Host "    ✓ $($model.Name)" -ForegroundColor Green
-        } else {
-            Write-Host "    ✗ $($model.Name) 下载失败" -ForegroundColor Red
-            Write-Host "      手动下载: $($model.Url)" -ForegroundColor DarkYellow
-        }
-    }
-}
-
+# 模型由 rapidocr_onnxruntime 库自带，无需单独下载
 # 脚本已存在于源码中（scripts/ocr_engine.py），无需下载
 if (Test-Path (Join-Path $scriptsDir "ocr_engine.py")) {
     Write-Host "  ✓ OCR 脚本已存在" -ForegroundColor Green
