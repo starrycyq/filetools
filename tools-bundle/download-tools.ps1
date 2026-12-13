@@ -235,19 +235,17 @@ if ((Test-Path (Join-Path $calibreDir "ebook-convert.exe")) -and -not $Force) {
         Write-Host "  msiexec $msiArgs" -ForegroundColor DarkGray
         Start-Process msiexec -ArgumentList $msiArgs -Wait -NoNewWindow
         Start-Sleep -Seconds 5
-        # 复制 ebook-convert.exe
+        # ebook-convert.exe 是 frozen Python 应用，需要完整的 app\ 目录结构
         $calibreBin = Join-Path $calibreTempInstall "ebook-convert.exe"
         if (Test-Path $calibreBin) {
             Copy-Item $calibreBin $calibreDir -Force
-            # Calibre 的 DLL 在 app\bin\ 子目录，不是 exe 同目录
-            $appBinDir = Join-Path $calibreTempInstall "app\bin"
-            if (Test-Path $appBinDir) {
-                Get-ChildItem $appBinDir -Filter "*.dll" | ForEach-Object {
-                    Copy-Item $_.FullName $calibreDir -Force
-                }
-                Write-Host "  ✓ ebook-convert.exe + DLLs 已复制" -ForegroundColor Green
+            # 复制整个 app\ 目录（frozen Python 需要 app\bin\python-lib.bypy.frozen 等）
+            $appDir = Join-Path $calibreTempInstall "app"
+            if (Test-Path $appDir) {
+                Copy-Item $appDir $calibreDir -Recurse -Force
+                Write-Host "  ✓ ebook-convert.exe + app\ 目录已复制" -ForegroundColor Green
             } else {
-                # fallback: 递归搜索所有 DLL
+                # fallback: 递归复制所有 DLL
                 Get-ChildItem $calibreTempInstall -Recurse -Filter "*.dll" | ForEach-Object {
                     Copy-Item $_.FullName $calibreDir -Force
                 }
