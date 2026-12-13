@@ -392,4 +392,14 @@ Write-Host ""
 
 Write-Host "=== 完成 ===" -ForegroundColor Cyan
 Write-Host "工具已下载到: $toolsDir" -ForegroundColor Cyan
+
+# 为空目录创建 .gitkeep 占位文件（Inno Setup 需要目录非空）
+$toolSubdirs = @("7z","poppler","ffmpeg","python","rapidocr","fonts","whisper","libreoffice","calibre","playwright")
+foreach ($d in $toolSubdirs) {
+    $dir = Join-Path $toolsDir $d
+    if ((Test-Path $dir) -and ((Get-ChildItem $dir -Recurse -File -ErrorAction SilentlyContinue | Measure-Object).Count -eq 0)) {
+        New-Item -ItemType File -Path (Join-Path $dir ".gitkeep") -Force | Out-Null
+        Write-Host "  + .gitkeep: $d" -ForegroundColor DarkGray
+    }
+}
 Write-Host "运行 'npx tauri build' 重新构建以打包工具" -ForegroundColor Cyan
