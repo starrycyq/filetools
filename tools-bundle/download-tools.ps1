@@ -133,15 +133,8 @@ if ($popplerRelease -and $popplerRelease.Tag -match "^v(\d+\.\d+\.\d+)-(\d+)$") 
     $popplerInnerDir = "poppler-26.09.0/Library/bin"
 }
 if (Download-File $popplerUrl $popplerZip) {
-    $popplerBinaries = @(
-        "$popplerInnerDir/pdftoppm.exe",
-        "$popplerInnerDir/pdftocairo.exe",
-        "$popplerInnerDir/pdftotext.exe",
-        "$popplerInnerDir/pdfinfo.exe",
-        "$popplerInnerDir/pdftools.dll",
-        "$popplerInnerDir/pdftoppm.dll"
-    )
-    Expand-ZipFile -ZipPath $popplerZip -Destination $popplerDir -Filter $popplerBinaries
+    # 提取整个 bin 目录（exe + 所有依赖 DLL）
+    Expand-ZipFile -ZipPath $popplerZip -Destination $popplerDir -Filter "$popplerInnerDir/*"
 }
 Remove-Item $popplerZip -Force -ErrorAction SilentlyContinue
 Write-Host ""
