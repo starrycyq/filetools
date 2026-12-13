@@ -25,8 +25,9 @@ $loVersion = "26.8.3"
 $loUrl = "https://download.documentfoundation.org/libreoffice/stable/$loVersion/win/x86_64/LibreOffice_${loVersion}_Win_x86-64.msi"
 $loMsi = Join-Path $toolsDir "LibreOffice_${loVersion}_Win_x86-64.msi"
 
-# --- Calibre (auto-detect latest version) ---
-$calibreMsi = Join-Path $toolsDir "calibre-64bit.msi"
+# --- Pandoc ---
+$pandocVer = "3.14"
+$pandocZip = Join-Path $toolsDir "pandoc-$pandocVer-windows-x86_64.zip"
 
 # --- Python ---
 $pythonUrl = "https://www.python.org/ftp/python/3.12.3/python-3.12.3-embed-amd64.zip"
@@ -203,61 +204,23 @@ Remove-Item $loMsi -Force -ErrorAction SilentlyContinue
 Write-Host ""
 
 # ============================================================================
-# 5. Calibre
+# 5. Pandoc
 # ============================================================================
-Write-Host "ﾻ Calibre" -ForegroundColor Magenta
-$calibreDir = Join-Path $toolsDir "calibre"
-New-Item -ItemType Directory -Path $calibreDir -Force | Out-Null
-if ((Test-Path (Join-Path $calibreDir "ebook-convert.exe")) -and -not $Force) {
-    Write-Host "  Calibre 已存在，跳过" -ForegroundColor DarkGray
+Write-Host "ﾻ Pandoc" -ForegroundColor Magenta
+$pandocDir = Join-Path $toolsDir "pandoc"
+New-Item -ItemType Directory -Path $pandocDir -Force | Out-Null
+if ((Test-Path (Join-Path $pandocDir "pandoc.exe")) -and -not $Force) {
+    Write-Host "  Pandoc 已存在，跳过" -ForegroundColor DarkGray
 } else {
-    # 自动检测最新 Calibre 版本
-    $calibreRelease = Get-LatestGitHubRelease "kovidgoyal/calibre" "calibre-64bit.*\.msi"
-    if ($calibreRelease -and $calibreRelease.Url -and $calibreRelease.Url -match "v(\d+\.\d+\.\d+)") {
-        $calibreVer = $Matches[1]
-        $calibreUrl = $calibreRelease.Url
-        Write-Host "  最新版本: v$calibreVer" -ForegroundColor DarkGray
-    } elseif ($calibreRelease -and $calibreRelease.Tag -match "^v?(\d+\.\d+\.\d+)$") {
-        $calibreVer = $Matches[1]
-        $calibreUrl = "https://github.com/kovidgoyal/calibre/releases/download/v$calibreVer/calibre-64bit-$calibreVer.msi"
-        Write-Host "  最新版本: v$calibreVer" -ForegroundColor DarkGray
-    } else {
-        # fallback
-        $calibreVer = "9.20.0"
-        $calibreUrl = "https://github.com/kovidgoyal/calibre/releases/download/v$calibreVer/calibre-64bit-$calibreVer.msi"
-    }
-    if (Download-File $calibreUrl $calibreMsi) {
-        Write-Host "  静默安装 Calibre..." -ForegroundColor Yellow
-        $calibreTempInstall = Join-Path $env:TEMP "calibre-temp-install"
-        New-Item -ItemType Directory -Path $calibreTempInstall -Force | Out-Null
-        # Calibre 用 APPLICATIONFOLDER 属性，不是 INSTALLLOCATION
-        $msiArgs = "/i `"$calibreMsi`" /qn APPLICATIONFOLDER=`"$calibreTempInstall`" /l*v `"$env:TEMP\calibre_install.log`""
-        Write-Host "  msiexec $msiArgs" -ForegroundColor DarkGray
-        Start-Process msiexec -ArgumentList $msiArgs -Wait -NoNewWindow
-        Start-Sleep -Seconds 5
-        # ebook-convert.exe 是 frozen Python 应用，需要完整的 app\ 目录结构
-        $calibreBin = Join-Path $calibreTempInstall "ebook-convert.exe"
-        if (Test-Path $calibreBin) {
-            Copy-Item $calibreBin $calibreDir -Force
-            # 复制整个 app\ 目录（frozen Python 需要 app\bin\python-lib.bypy.frozen 等）
-            $appDir = Join-Path $calibreTempInstall "app"
-            if (Test-Path $appDir) {
-                Copy-Item $appDir $calibreDir -Recurse -Force
-                Write-Host "  ✓ ebook-convert.exe + app\ 目录已复制" -ForegroundColor Green
-            } else {
-                # fallback: 递归复制所有 DLL
-                Get-ChildItem $calibreTempInstall -Recurse -Filter "*.dll" | ForEach-Object {
-                    Copy-Item $_.FullName $calibreDir -Force
-                }
-                Write-Host "  ✓ ebook-convert.exe + DLLs (fallback) 已复制" -ForegroundColor Green
-            }
-        } else {
-            Write-Host "  ✗ ebook-convert.exe 未找到，请手动安装 Calibre 并将可执行文件放入 $calibreDir" -ForegroundColor Red
-        }
-        Remove-Item $calibreTempInstall -Recurse -Force -ErrorAction SilentlyContinue
+    $pandocVer = "3.14"
+    $pandocZip = Join-Path $toolsDir "pandoc-$pandocVer-windows-x86_64.zip"
+    $pandocUrl = "https://github.com/jgm/pandoc/releases/download/$pandocVer/pandoc-$pandocVer-windows-x86_64.zip"
+    if (Download-File $pandocUrl $pandocZip) {
+        Expand-ZipFile -ZipPath $pandocZip -Destination $pandocDir -Filter "pandoc.exe"
+        Write-Host "  ✓ pandoc.exe 已复制" -ForegroundColor Green
     }
 }
-Remove-Item $calibreMsi -Force -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $toolsDir "pandoc-*-windows-x86_64.zip") -Force -ErrorAction SilentlyContinue
 Write-Host ""
 
 # ============================================================================
@@ -406,7 +369,7 @@ $licenseUrls = @(
     @{ Dir = "poppler"; Url = "https://raw.githubusercontent.com/oschwartz10612/poppler-windows/master/LICENSE" },
     @{ Dir = "7z"; Url = "https://www.7-zip.org/LICENSE" },
     @{ Dir = "libreoffice"; Url = "https://raw.githubusercontent.com/LibreOffice/core/master/LICENSE" },
-    @{ Dir = "calibre"; Url = "https://raw.githubusercontent.com/kovidgoyal/calibre/master/LICENSE" },
+    @{ Dir = "pandoc"; Url = "https://raw.githubusercontent.com/jgm/pandoc/main/LICENSE" },
     @{ Dir = "python"; Url = "https://raw.githubusercontent.com/python/cpython/main/LICENSE" },
     @{ Dir = "playwright"; Url = "https://raw.githubusercontent.com/microsoft/playwright/main/LICENSE" },
     @{ Dir = "rapidocr"; Url = "https://raw.githubusercontent.com/RapidAI/RapidOCR/master/LICENSE" },
@@ -430,7 +393,7 @@ Write-Host "=== 完成 ===" -ForegroundColor Cyan
 Write-Host "工具已下载到: $toolsDir" -ForegroundColor Cyan
 
 # 为空目录创建 .gitkeep 占位文件（Inno Setup 需要目录非空）
-$toolSubdirs = @("7z","poppler","ffmpeg","python","rapidocr","fonts","whisper","libreoffice","calibre","playwright")
+$toolSubdirs = @("7z","poppler","ffmpeg","python","rapidocr","fonts","whisper","libreoffice","pandoc","playwright")
 foreach ($d in $toolSubdirs) {
     $dir = Join-Path $toolsDir $d
     if ((Test-Path $dir) -and ((Get-ChildItem $dir -Recurse -File -ErrorAction SilentlyContinue | Measure-Object).Count -eq 0)) {

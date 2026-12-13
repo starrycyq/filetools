@@ -30,14 +30,13 @@ pub fn html_to_markdown(input_path: String, output_path: String) -> Result<Strin
 
 #[tauri::command]
 pub fn convert_ebook(input_path: String, output_path: String) -> Result<String, String> {
-    if !check_command_available("ebook-convert") {
-        return Err("未检测到Calibre，请安装后使用: https://calibre-ebook.com/".to_string());
+    if !check_command_available("pandoc") {
+        return Err("未检测到Pandoc，请安装后使用: https://pandoc.org/".to_string());
     }
 
-    let args: Vec<&str> = vec![&input_path, &output_path];
-
-    let resolved = crate::tools::resolve_command("ebook-convert");
-    crate::tools::execute_command(&resolved, &args)?;
+    // pandoc: pandoc input -o output
+    let resolved = crate::tools::resolve_command("pandoc");
+    crate::tools::execute_command(&resolved, &[&input_path, "-o", &output_path])?;
     Ok(format!("电子书转换完成: {}", output_path))
 }
 

@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### 修复
+- 用 Pandoc 替代 Calibre（Calibre frozen Python 不支持 relocation，Pandoc 30MB 便携版，BSD 许可证更宽松）
 - 统一工具数量为 89 个（GUI 与 CLI 一致），修正文档中 97/98/100 的不一致
 - `file/read_file` 注册为 Tauri 命令，GUI 与 CLI 功能对齐
 - 收窄 asset 协议范围，移除 `$HOME/**`，保留 DOCUMENT/DOWNLOAD/DESKTOP/APPDATA

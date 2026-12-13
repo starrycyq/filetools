@@ -62,7 +62,7 @@ FileTools 捆绑了以下第三方工具，各工具随附其原始许可证文�
 | Poppler | GPL v2+ | PDF 转图片/提取文字 |
 | 7-Zip | LGPL v2.1 | 压缩解压 |
 | LibreOffice | MPL v2 / LGPL v2.1 | Office 文档转换 |
-| Calibre | GPL v3 | 电子书格式转换 |
+| Pandoc | BSD 3-clause | 电子书格式转换 |
 | Python | PSF License | OCR/语音识别运行时 |
 | Playwright | Apache 2.0 | 网页截图/视频 |
 | RapidOCR | Apache 2.0 | 图片文字识别 |

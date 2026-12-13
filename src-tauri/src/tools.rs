@@ -89,13 +89,13 @@ const TOOL_DEFS: &[(&str, ToolDef)] = &[
         },
     ),
     (
-        "ebook-convert",
+        "pandoc",
         ToolDef {
-            exe_names: &["ebook-convert.exe"],
-            progfile_patterns: &["Calibre"],
+            exe_names: &["pandoc.exe"],
+            progfile_patterns: &["Pandoc"],
             known_paths: &[
-                r"C:\Program Files\Calibre2\ebook-convert.exe",
-                r"C:\Program Files (x86)\Calibre2\ebook-convert.exe",
+                r"C:\Program Files\Pandoc\pandoc.exe",
+                r"C:\Program Files (x86)\Pandoc\pandoc.exe",
             ],
         },
     ),
@@ -431,7 +431,7 @@ pub fn check_external_tools() -> serde_json::Value {
         "whisper": whisper_ready,
         "poppler": check_command_available("pdftoppm"),
         "pdftotext": check_command_available("pdftotext"),
-        "calibre": check_command_available("ebook-convert"),
+        "pandoc": check_command_available("pandoc"),
         "7z": check_command_available("7z"),
     })
 }

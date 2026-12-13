@@ -58,7 +58,7 @@
             "../tools-bundle/packed/fonts/": "tools/fonts/",
             "../tools-bundle/packed/whisper/": "tools/whisper/",
             "../tools-bundle/packed/libreoffice/": "tools/libreoffice/",
-            "../tools-bundle/packed/calibre/": "tools/calibre/",
+            "../tools-bundle/packed/pandoc/": "tools/pandoc/",
             "../tools-bundle/packed/playwright/": "tools/playwright/",
             "../src-tauri/scripts/": "scripts/"
         },

@@ -32,12 +32,12 @@ FileTools bundles the following third-party software. Each is distributed under 
 - **Copyright**: The Document Foundation
 - **Note**: LibreOffice is dual-licensed. The bundled version is for personal use. Users may obtain copies at https://www.mozilla.org/MPL/2.0/ and https://www.gnu.org/licenses/lgpl-2.1.html
 
-### Calibre
-- **Version**: 9.20.0
-- **License**: GPL v3
-- **Source**: https://calibre-ebook.com/
-- **Copyright**: Kovid Goyal
-- **Note**: Users may obtain a copy of the license at https://www.gnu.org/licenses/gpl-3.0.html
+### Pandoc
+- **Version**: 3.14
+- **License**: BSD 3-clause
+- **Source**: https://pandoc.org/
+- **Copyright**: John MacFarlane
+- **Note**: Users may obtain a copy at https://github.com/jgm/pandoc/blob/main/LICENSE
 
 ### Python (embed)
 - **Version**: 3.12.3

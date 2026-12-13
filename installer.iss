@@ -35,7 +35,7 @@ Name: "ocr"; Description: "OCR 文字识别（Python + RapidOCR 213MB）"; Types
 Name: "whisper"; Description: "语音识别（Whisper 605MB）"; Types: full
 Name: "office"; Description: "Office 文档转换（LibreOffice 684MB）"; Types: full
 Name: "webpage"; Description: "网页/HTML转视频（Playwright Chromium 688MB）"; Types: full
-Name: "calibre"; Description: "电子书转换（Calibre 569MB）"; Types: full
+Name: "pandoc"; Description: "电子书转换（Pandoc 30MB）"; Types: full
 
 [Files]
 Source: "{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
@@ -48,7 +48,7 @@ Source: "{#ToolsDir}\rapidocr\*"; DestDir: "{app}\tools\rapidocr"; Components: o
 Source: "{#ToolsDir}\whisper\*"; DestDir: "{app}\tools\whisper"; Components: whisper; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#ToolsDir}\libreoffice\*"; DestDir: "{app}\tools\libreoffice"; Components: office; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#ToolsDir}\playwright\*"; DestDir: "{app}\tools\playwright"; Components: webpage; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#ToolsDir}\calibre\*"; DestDir: "{app}\tools\calibre"; Components: calibre; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#ToolsDir}\pandoc\*"; DestDir: "{app}\tools\pandoc"; Components: pandoc; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
