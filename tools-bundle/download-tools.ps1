@@ -38,21 +38,24 @@ $getPipPath = Join-Path $toolsDir "get-pip.py"
 # 函数
 # ============================================================================
 
-function Get-LatestGitHubReleaseUrl {
+function Get-LatestGitHubRelease {
     param($Repo, $Pattern)
     try {
         $apiUrl = "https://api.github.com/repos/$Repo/releases/latest"
-        $release = Invoke-RestMethod -Uri $apiUrl -UseBasicParsing
-        $asset = $release.assets | Where-Object { $_.name -match $Pattern } | Select-Object -First 1
-        if ($asset) { return $asset.browser_download_url }
-        # 如果没匹配到 asset，尝试从 tag_name 构建 URL
-        return $release.tag_name
+        $headers = @{ "User-Agent" = "FileTools-Builder" }
+        $ghToken = $env:GH_TOKEN
+        if (-not $ghToken) { $ghToken = $env:GITHUB_TOKEN }
+        if ($ghToken) { $headers["Authorization"] = "Bearer $ghToken" }
+        $release = Invoke-RestMethod -Uri $apiUrl -Headers $headers -UseBasicParsing
+        if ($Pattern) {
+            $asset = $release.assets | Where-Object { $_.name -match $Pattern } | Select-Object -First 1
+            if ($asset) { return @{ Tag = $release.tag_name; Url = $asset.browser_download_url } }
+        }
+        return @{ Tag = $release.tag_name; Url = $null }
     } catch {
         return $null
     }
 }
-# 函数
-# ============================================================================
 
 function Download-File {
     param($Url, $OutPath)
@@ -115,12 +118,12 @@ Write-Host "ﾻ Poppler" -ForegroundColor Magenta
 $popplerDir = Join-Path $toolsDir "poppler"
 New-Item -ItemType Directory -Path $popplerDir -Force | Out-Null
 # 自动检测最新 Poppler 版本
-$popplerTag = Get-LatestGitHubReleaseUrl "oschwartz10612/poppler-windows" ""
-if ($popplerTag -and $popplerTag -match "^v(\d+\.\d+\.\d+)-(\d+)$") {
+$popplerRelease = Get-LatestGitHubRelease "oschwartz10612/poppler-windows" ""
+if ($popplerRelease -and $popplerRelease.Tag -match "^v(\d+\.\d+\.\d+)-(\d+)$") {
     $popplerVer = "$($Matches[1])-$($Matches[2])"
     $popplerZipName = "Release-$($Matches[1]).zip"
     $popplerZip = Join-Path $toolsDir "poppler-$popplerVer.zip"
-    $popplerUrl = "https://github.com/oschwartz10612/poppler-windows/releases/download/$popplerTag/$popplerZipName"
+    $popplerUrl = "https://github.com/oschwartz10612/poppler-windows/releases/download/$($popplerRelease.Tag)/$popplerZipName"
     $popplerInnerDir = "poppler-$($Matches[1])/Library/bin"
 } else {
     # fallback
@@ -216,8 +219,12 @@ if ((Test-Path (Join-Path $calibreDir "ebook-convert.exe")) -and -not $Force) {
     Write-Host "  Calibre 已存在，跳过" -ForegroundColor DarkGray
 } else {
     # 自动检测最新 Calibre 版本
-    $calibreTag = Get-LatestGitHubReleaseUrl "kovidgoyal/calibre" "calibre-64bit.*\.msi"
-    if ($calibreTag -and $calibreTag -match "^v(\d+\.\d+\.\d+)$") {
+    $calibreRelease = Get-LatestGitHubRelease "kovidgoyal/calibre" "calibre-64bit.*\.msi"
+    if ($calibreRelease -and $calibreRelease.Url -and $calibreRelease.Url -match "v(\d+\.\d+\.\d+)") {
+        $calibreVer = $Matches[1]
+        $calibreUrl = $calibreRelease.Url
+        Write-Host "  最新版本: v$calibreVer" -ForegroundColor DarkGray
+    } elseif ($calibreRelease -and $calibreRelease.Tag -match "^v?(\d+\.\d+\.\d+)$") {
         $calibreVer = $Matches[1]
         $calibreUrl = "https://github.com/kovidgoyal/calibre/releases/download/v$calibreVer/calibre-64bit-$calibreVer.msi"
         Write-Host "  最新版本: v$calibreVer" -ForegroundColor DarkGray
