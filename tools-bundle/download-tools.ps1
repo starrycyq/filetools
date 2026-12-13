@@ -29,6 +29,10 @@ $loMsi = Join-Path $toolsDir "LibreOffice_${loVersion}_Win_x86-64.msi"
 $calibreUrl = "https://github.com/kovidgoyal/calibre/releases/download/v7.26.0/calibre-64bit-7.26.0.msi"
 $calibreMsi = Join-Path $toolsDir "calibre-64bit.msi"
 
+# --- Python ---
+$pythonUrl = "https://www.python.org/ftp/python/3.12.3/python-3.12.3-embed-amd64.zip"
+$pythonZip = Join-Path $toolsDir "python-3.12.3-embed-amd64.zip"
+
 # --- Playwright (pip 安装，不下载安装包) ---
 
 # ============================================================================
@@ -96,7 +100,7 @@ Write-Host "ﾻ Poppler" -ForegroundColor Magenta
 $popplerDir = Join-Path $toolsDir "poppler"
 New-Item -ItemType Directory -Path $popplerDir -Force | Out-Null
 $popplerZip = Join-Path $toolsDir "poppler-26.02.0.zip"
-if (Download-File "https://github.com/oschwartz10612/poppler-windows/releases/download/v26.02.0/Release-26.02.0.zip" $popplerZip) {
+if (Download-File "https://github.com/oschwartz10612/poppler-windows/releases/download/v26.02.0-0/Release-26.02.0.zip" $popplerZip) {
     $popplerBinaries = @(
         "poppler-26.02.0/Library/bin/pdftoppm.exe",
         "poppler-26.02.0/Library/bin/pdftocairo.exe",
@@ -213,7 +217,27 @@ Remove-Item $calibreMsi -Force -ErrorAction SilentlyContinue
 Write-Host ""
 
 # ============================================================================
-# 6. Playwright (Chromium)
+# 6. Python (embed)
+# ============================================================================
+Write-Host "ﾻ Python" -ForegroundColor Magenta
+$pythonDir = Join-Path $toolsDir "python"
+New-Item -ItemType Directory -Path $pythonDir -Force | Out-Null
+if (Download-File $pythonUrl $pythonZip) {
+    Expand-ZipFile -ZipPath $pythonZip -Destination $pythonDir -Filter "python.exe","python311.dll","python312.dll","python3.dll","vcruntime140.dll","vcruntime140_1.dll","libcrypto-3.dll","libffi-8.dll","libssl-3.dll","sqlite3.dll","select.pyd","unicodedata.pyd","winsound.pyd","_asyncio.pyd","_bz2.pyd","_ctypes.pyd","_decimal.pyd","_elementtree.pyd","_hashlib.pyd","_lzma.pyd","_multiprocessing.pyd","_overlapped.pyd","_queue.pyd","_socket.pyd","_sqlite3.pyd","_ssl.pyd","_uuid.pyd","_zoneinfo.pyd","_wmi.pyd","pyexpat.pyd","zlib.dll"
+    # 安装 pip
+    Write-Host "  安装 pip..." -ForegroundColor Yellow
+    & (Join-Path $pythonDir "python.exe") -c "import urllib.request; exec(urllib.request.urlopen('https://bootstrap.pypa.io/get-pip.py').read())" 2>&1 | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "  ✓ Python + pip 已就绪" -ForegroundColor Green
+    } else {
+        Write-Host "  ✗ pip 安装失败" -ForegroundColor Red
+    }
+}
+Remove-Item $pythonZip -Force -ErrorAction SilentlyContinue
+Write-Host ""
+
+# ============================================================================
+# 7. Playwright (Chromium)
 # ============================================================================
 Write-Host "ﾻ Playwright Chromium" -ForegroundColor Magenta
 $playwrightDir = Join-Path $toolsDir "playwright"
@@ -245,7 +269,7 @@ if (Test-Path $bundledPython) {
 Write-Host ""
 
 # ============================================================================
-# 7. RapidOCR
+# 8. RapidOCR
 # ============================================================================
 Write-Host "ﾻ RapidOCR 引擎" -ForegroundColor Magenta
 $rapidocrDir = Join-Path $toolsDir "rapidocr"
@@ -304,7 +328,7 @@ if (Test-Path $bundledPython) {
 Write-Host ""
 
 # ============================================================================
-# 8. Whisper
+# 9. Whisper
 # ============================================================================
 Write-Host "ﾻ Whisper 语音识别引擎" -ForegroundColor Magenta
 $whisperDir = Join-Path $toolsDir "whisper"
