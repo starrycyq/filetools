@@ -230,8 +230,8 @@ if ((Test-Path (Join-Path $calibreDir "ebook-convert.exe")) -and -not $Force) {
         Write-Host "  静默安装 Calibre..." -ForegroundColor Yellow
         $calibreTempInstall = Join-Path $env:TEMP "calibre-temp-install"
         New-Item -ItemType Directory -Path $calibreTempInstall -Force | Out-Null
-        $calibreInstallDir = Join-Path $calibreTempInstall "Calibre2"
-        $msiArgs = "/i `"$calibreMsi`" /qn INSTALLLOCATION=`"$calibreInstallDir`" /l*v `"$env:TEMP\calibre_install.log`""
+        # Calibre 用 APPLICATIONFOLDER 属性，不是 INSTALLLOCATION
+        $msiArgs = "/i `"$calibreMsi`" /qn APPLICATIONFOLDER=`"$calibreTempInstall`" /l*v `"$env:TEMP\calibre_install.log`""
         Write-Host "  msiexec $msiArgs" -ForegroundColor DarkGray
         Start-Process msiexec -ArgumentList $msiArgs -Wait -NoNewWindow
         Start-Sleep -Seconds 5
@@ -389,6 +389,36 @@ Write-Host ""
 Write-Host "  注意: Whisper 模型在首次运行时自动下载到 ~/.cache/huggingface/" -ForegroundColor DarkYellow
 Write-Host "  模型大小: tiny(39MB) | base(74MB) | small(244MB) | medium(769MB) | large-v3(1.5GB)" -ForegroundColor DarkYellow
 Write-Host ""
+
+# ============================================================================
+# 下载各工具的 LICENSE 文件（合规要求）
+# ============================================================================
+Write-Host "ﾻ 下载许可证文件" -ForegroundColor Magenta
+
+$licenseUrls = @(
+    @{ Dir = "ffmpeg"; Url = "https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/LICENSE" },
+    @{ Dir = "poppler"; Url = "https://raw.githubusercontent.com/oschwartz10612/poppler-windows/master/LICENSE" },
+    @{ Dir = "7z"; Url = "https://www.7-zip.org/LICENSE" },
+    @{ Dir = "libreoffice"; Url = "https://raw.githubusercontent.com/LibreOffice/core/master/LICENSE" },
+    @{ Dir = "calibre"; Url = "https://raw.githubusercontent.com/kovidgoyal/calibre/master/LICENSE" },
+    @{ Dir = "python"; Url = "https://raw.githubusercontent.com/python/cpython/main/LICENSE" },
+    @{ Dir = "playwright"; Url = "https://raw.githubusercontent.com/microsoft/playwright/main/LICENSE" },
+    @{ Dir = "rapidocr"; Url = "https://raw.githubusercontent.com/RapidAI/RapidOCR/master/LICENSE" },
+    @{ Dir = "whisper"; Url = "https://raw.githubusercontent.com/SYSTRAN/faster-whisper/main/LICENSE" }
+)
+
+foreach ($lic in $licenseUrls) {
+    $dir = Join-Path $toolsDir $lic.Dir
+    $outFile = Join-Path $dir "LICENSE"
+    if (Test-Path $dir) {
+        try {
+            Invoke-WebRequest -Uri $lic.Url -OutFile $outFile -UseBasicParsing
+            Write-Host "  ✓ $($lic.Dir)/LICENSE" -ForegroundColor Green
+        } catch {
+            Write-Host "  ✗ $($lic.Dir) LICENSE 下载失败: $_" -ForegroundColor Red
+        }
+    }
+}
 
 Write-Host "=== 完成 ===" -ForegroundColor Cyan
 Write-Host "工具已下载到: $toolsDir" -ForegroundColor Cyan

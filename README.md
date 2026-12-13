@@ -52,6 +52,24 @@ CSV 处理、批量替换、文本去重、编码转换、字数统计、Markdow
 - `examples/book-to-webpage/` — 扫描 PDF → OCR → 精美网页
 - `examples/music-video/` — 视频素材 + 音乐 + 字幕 → 音乐视频（MV）
 
+### 第三方声明
+
+FileTools 捆绑了以下第三方工具，各工具随附其原始许可证文本：
+
+| 工具 | 许可证 | 用途 |
+|------|--------|------|
+| FFmpeg | GPL v2+ | 视频/音频处理 |
+| Poppler | GPL v2+ | PDF 转图片/提取文字 |
+| 7-Zip | LGPL v2.1 | 压缩解压 |
+| LibreOffice | MPL v2 / LGPL v2.1 | Office 文档转换 |
+| Calibre | GPL v3 | 电子书格式转换 |
+| Python | PSF License | OCR/语音识别运行时 |
+| Playwright | Apache 2.0 | 网页截图/视频 |
+| RapidOCR | Apache 2.0 | 图片文字识别 |
+| faster-whisper | MIT | 语音转文字 |
+
+完整声明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+
 ## 安装
 
 ### 下载安装包
