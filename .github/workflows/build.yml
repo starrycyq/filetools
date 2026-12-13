@@ -71,15 +71,16 @@ jobs:
       - name: Install root dependencies (for tauri CLI)
         run: npm install
 
-      - name: Build NSIS installer (tag only)
+      - name: Zip release directory (tag only)
         if: startsWith(github.ref, 'refs/tags/')
-        run: npx tauri build --target x86_64-pc-windows-msvc --bundles nsis
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "release/*" -DestinationPath "release.zip" -Force
 
-      - name: Upload installer to Release (tag only)
+      - name: Upload release zip to Release (tag only)
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+          files: release.zip
           draft: true
           prerelease: true
