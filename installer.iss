@@ -1,7 +1,7 @@
 #define MyAppName "FileTools"
 #define MyAppVersion "0.1.0"
 #define MyAppExeName "filetools.exe"
-#define AppExe "src-tauri\target\x86_64-pc-windows-msvc\release\filetools.exe"
+#define AppExe "src-tauri\target\release\filetools.exe"
 #define ToolsDir "tools-bundle\packed"
 
 [Setup]
