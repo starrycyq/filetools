@@ -235,16 +235,24 @@ if ((Test-Path (Join-Path $calibreDir "ebook-convert.exe")) -and -not $Force) {
         Write-Host "  msiexec $msiArgs" -ForegroundColor DarkGray
         Start-Process msiexec -ArgumentList $msiArgs -Wait -NoNewWindow
         Start-Sleep -Seconds 5
-        # 递归搜索 ebook-convert.exe
-        $calibreBin = Get-ChildItem $calibreTempInstall -Recurse -Filter "ebook-convert.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($calibreBin) {
-            Copy-Item $calibreBin.FullName $calibreDir -Force
-            # 复制 ebook-convert.exe 所在目录的所有 DLL
-            $srcDir = Split-Path $calibreBin.FullName
-            Get-ChildItem $srcDir -Filter "*.dll" | ForEach-Object {
-                Copy-Item $_.FullName $calibreDir -Force
+        # 复制 ebook-convert.exe
+        $calibreBin = Join-Path $calibreTempInstall "ebook-convert.exe"
+        if (Test-Path $calibreBin) {
+            Copy-Item $calibreBin $calibreDir -Force
+            # Calibre 的 DLL 在 app\bin\ 子目录，不是 exe 同目录
+            $appBinDir = Join-Path $calibreTempInstall "app\bin"
+            if (Test-Path $appBinDir) {
+                Get-ChildItem $appBinDir -Filter "*.dll" | ForEach-Object {
+                    Copy-Item $_.FullName $calibreDir -Force
+                }
+                Write-Host "  ✓ ebook-convert.exe + DLLs 已复制" -ForegroundColor Green
+            } else {
+                # fallback: 递归搜索所有 DLL
+                Get-ChildItem $calibreTempInstall -Recurse -Filter "*.dll" | ForEach-Object {
+                    Copy-Item $_.FullName $calibreDir -Force
+                }
+                Write-Host "  ✓ ebook-convert.exe + DLLs (fallback) 已复制" -ForegroundColor Green
             }
-            Write-Host "  ✓ ebook-convert.exe 已复制" -ForegroundColor Green
         } else {
             Write-Host "  ✗ ebook-convert.exe 未找到，请手动安装 Calibre 并将可执行文件放入 $calibreDir" -ForegroundColor Red
         }
