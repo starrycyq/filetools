@@ -1,6 +1,6 @@
 [package]
 name = "filetools"
-version = "0.1.0"
+version = "0.2.0"
 description = "FileTools - 本地文件文档处理工具箱"
 authors = ["FileTools"]
 license = "MIT"
