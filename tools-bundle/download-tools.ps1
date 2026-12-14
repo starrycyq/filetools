@@ -78,25 +78,31 @@ function Download-File {
 function Expand-ZipFile {
     param($ZipPath, $Destination, $Filter)
     Write-Host "  解压中..." -ForegroundColor Yellow
-    try {
-        Add-Type -AssemblyName System.IO.Compression.FileSystem
-        $zip = [System.IO.Compression.ZipFile]::OpenRead($ZipPath)
-        foreach ($entry in $zip.Entries) {
-            $match = $false
-            foreach ($f in $Filter) {
-                if ($entry.FullName -like $f) { $match = $true; break }
-            }
-            if ($match) {
-                $outPath = Join-Path $Destination $entry.Name
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($ZipPath)
+    $extracted = 0
+    $failed = 0
+    foreach ($entry in $zip.Entries) {
+        # 跳过目录条目（Name 为空或以 / 结尾）
+        if ([string]::IsNullOrEmpty($entry.Name) -or $entry.Name.EndsWith('/')) { continue }
+        $match = $false
+        foreach ($f in $Filter) {
+            if ($entry.FullName -like $f) { $match = $true; break }
+        }
+        if ($match) {
+            $outPath = Join-Path $Destination $entry.Name
+            try {
                 Write-Host "    解压: $($entry.Name)" -ForegroundColor DarkGray
                 [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $outPath, $true)
+                $extracted++
+            } catch {
+                Write-Host "    跳过: $($entry.Name) ($_)" -ForegroundColor DarkGray
+                $failed++
             }
         }
-        $zip.Dispose()
-        Write-Host "  ✓ 解压完成" -ForegroundColor Green
-    } catch {
-        Write-Host "  ✗ 解压失败: $_" -ForegroundColor Red
     }
+    $zip.Dispose()
+    Write-Host "  ✓ 解压完成 ($extracted 成功, $failed 跳过)" -ForegroundColor Green
 }
 
 # ============================================================================
