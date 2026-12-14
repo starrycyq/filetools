@@ -19,7 +19,8 @@
                 "minHeight": 600,
                 "resizable": true,
                 "fullscreen": false,
-                "create": false
+                "create": false,
+                "url": "index.html"
             }
         ],
         "security": {

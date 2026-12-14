@@ -21,11 +21,19 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .setup(|app| {
             // 手动创建主窗口：设置 WebView2 绕过系统代理（解决代理软件导致白屏）
-            if !app.config().app.windows.is_empty() {
-                tauri::WebviewWindowBuilder::from_config(app.handle(), &app.config().app.windows[0])?
-                    .additional_browser_args("--no-proxy-server")
-                    .build()?;
-            }
+            let win_config = &app.config().app.windows[0];
+            tauri::WebviewWindowBuilder::new(
+                app.handle(),
+                win_config.label.clone(),
+                tauri::WebviewUrl::default(),
+            )
+            .title(win_config.title.clone())
+            .inner_size(win_config.width as f64, win_config.height as f64)
+            .min_inner_size(win_config.min_width as f64, win_config.min_height as f64)
+            .resizable(win_config.resizable)
+            .fullscreen(win_config.fullscreen)
+            .additional_browser_args("--no-proxy-server")
+            .build()?;
 
             // Initialize bundled tools directory
             if let Ok(resource_dir) = app.path().resource_dir() {
