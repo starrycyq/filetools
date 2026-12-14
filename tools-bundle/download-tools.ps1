@@ -307,11 +307,13 @@ $scriptsDir = Join-Path $rapidocrDir "scripts"
 New-Item -ItemType Directory -Path $scriptsDir -Force | Out-Null
 
 # 模型由 rapidocr_onnxruntime 库自带，无需单独下载
-# 脚本已存在于源码中（scripts/ocr_engine.py），无需下载
-if (Test-Path (Join-Path $scriptsDir "ocr_engine.py")) {
-    Write-Host "  ✓ OCR 脚本已存在" -ForegroundColor Green
+# 脚本从源码复制（src-tauri/scripts/ocr_engine.py）
+$srcScriptsDir = Join-Path $PSScriptRoot "..\src-tauri\scripts"
+if (Test-Path (Join-Path $srcScriptsDir "ocr_engine.py")) {
+    Copy-Item (Join-Path $srcScriptsDir "ocr_engine.py") (Join-Path $scriptsDir "ocr_engine.py") -Force
+    Write-Host "  ✓ ocr_engine.py 已复制" -ForegroundColor Green
 } else {
-    Write-Host "  ! 警告: ocr_engine.py 脚本未找到，请从源码仓库复制" -ForegroundColor DarkYellow
+    Write-Host "  ! 警告: ocr_engine.py 源文件未找到" -ForegroundColor DarkYellow
 }
 
 # 安装 Python 依赖到 bundled Python
@@ -341,11 +343,42 @@ $whisperDir = Join-Path $toolsDir "whisper"
 $whisperScriptsDir = Join-Path $whisperDir "scripts"
 New-Item -ItemType Directory -Path $whisperScriptsDir -Force | Out-Null
 
-# 脚本已存在于源码中（scripts/transcribe.py），无需下载
-if (Test-Path (Join-Path $whisperScriptsDir "transcribe.py")) {
-    Write-Host "  ✓ Whisper 脚本已存在" -ForegroundColor Green
+# 脚本从源码复制（src-tauri/scripts/transcribe.py）
+$srcScriptsDir = Join-Path $PSScriptRoot "..\src-tauri\scripts"
+if (Test-Path (Join-Path $srcScriptsDir "transcribe.py")) {
+    Copy-Item (Join-Path $srcScriptsDir "transcribe.py") (Join-Path $whisperScriptsDir "transcribe.py") -Force
+    Write-Host "  ✓ transcribe.py 已复制" -ForegroundColor Green
 } else {
-    Write-Host "  ! 警告: transcribe.py 脚本未找到，请从源码仓库复制" -ForegroundColor DarkYellow
+    Write-Host "  ! 警告: transcribe.py 源文件未找到" -ForegroundColor DarkYellow
+}
+
+# 下载 Whisper base 模型（内置，不依赖运行时下载）
+$whisperModelsDir = Join-Path $whisperDir "models\base"
+if ((Test-Path (Join-Path $whisperModelsDir "model.bin")) -and -not $Force) {
+    Write-Host "  Whisper base 模型已存在，跳过" -ForegroundColor DarkGray
+} else {
+    Write-Host "  下载 Whisper base 模型 (~145MB)..." -ForegroundColor Yellow
+    New-Item -ItemType Directory -Path $whisperModelsDir -Force | Out-Null
+    $modelUrl = "https://huggingface.co/Systran/faster-whisper-base/resolve/main"
+    $modelFiles = @("config.json", "model.bin", "preprocessor_config.json", "tokenizer.json", "vocabulary.json")
+    $modelOk = 0
+    foreach ($file in $modelFiles) {
+        $outFile = Join-Path $whisperModelsDir $file
+        Write-Host "    下载 $file..." -ForegroundColor DarkGray
+        try {
+            Invoke-WebRequest -Uri "$modelUrl/$file" -OutFile $outFile -UseBasicParsing
+            $modelOk++
+            Write-Host "    ✓ $file" -ForegroundColor Green
+        } catch {
+            Write-Host "    ✗ $file 下载失败: $_" -ForegroundColor Red
+        }
+    }
+    if ($modelOk -eq $modelFiles.Count) {
+        Write-Host "  ✓ Whisper base 模型下载完成" -ForegroundColor Green
+    } else {
+        Write-Host "  ! 部分模型文件下载失败 ($modelOk/$($modelFiles.Count))" -ForegroundColor DarkYellow
+        Write-Host "    首次运行时会自动下载缺失文件" -ForegroundColor DarkYellow
+    }
 }
 
 # 安装 Whisper Python 依赖（faster-whisper 首次运行会自动下载模型）
@@ -366,8 +399,8 @@ if (Test-Path $bundledPython) {
     Write-Host "    请手动安装: pip install faster-whisper" -ForegroundColor DarkYellow
 }
 Write-Host ""
-Write-Host "  注意: Whisper 模型在首次运行时自动下载到 ~/.cache/huggingface/" -ForegroundColor DarkYellow
-Write-Host "  模型大小: tiny(39MB) | base(74MB) | small(244MB) | medium(769MB) | large-v3(1.5GB)" -ForegroundColor DarkYellow
+Write-Host "  Whisper base 模型已内置到 tools/whisper/models/base/" -ForegroundColor Green
+Write-Host "  如需其他模型: tiny(39MB) | small(244MB) | medium(769MB) | large-v3(1.5GB)" -ForegroundColor DarkYellow
 Write-Host ""
 
 # ============================================================================

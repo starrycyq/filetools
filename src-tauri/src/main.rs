@@ -26,8 +26,8 @@ fn main() {
         }
         cli::run(args);
     } else {
-        // GUI 模式：设置 WebView2 绕过系统代理加载本地页面（解决代理软件导致白屏问题）
-        std::env::set_var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--proxy-bypass-list=<-loopback>");
+        // GUI 模式：禁用 WebView2 代理（应用加载本地内容，不需要代理，避免代理软件导致白屏）
+        std::env::set_var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--no-proxy-server");
         app_lib::run();
     }
 }
