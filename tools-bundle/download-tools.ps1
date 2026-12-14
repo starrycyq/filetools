@@ -216,8 +216,13 @@ if ((Test-Path (Join-Path $pandocDir "pandoc.exe")) -and -not $Force) {
     $pandocZip = Join-Path $toolsDir "pandoc-$pandocVer-windows-x86_64.zip"
     $pandocUrl = "https://github.com/jgm/pandoc/releases/download/$pandocVer/pandoc-$pandocVer-windows-x86_64.zip"
     if (Download-File $pandocUrl $pandocZip) {
-        Expand-ZipFile -ZipPath $pandocZip -Destination $pandocDir -Filter "pandoc.exe"
-        Write-Host "  ✓ pandoc.exe 已复制" -ForegroundColor Green
+        # pandoc zip 里有子目录（pandoc-3.14/pandoc.exe），先解压整个 zip 再移动 exe
+        Expand-ZipFile -ZipPath $pandocZip -Destination $pandocDir -Filter "*"
+        $pandocExe = Get-ChildItem $pandocDir -Recurse -Filter "pandoc.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($pandocExe) {
+            Move-Item $pandocExe.FullName (Join-Path $pandocDir "pandoc.exe") -Force
+            Write-Host "  ✓ pandoc.exe 已复制" -ForegroundColor Green
+        }
     }
 }
 Remove-Item (Join-Path $toolsDir "pandoc-*-windows-x86_64.zip") -Force -ErrorAction SilentlyContinue
@@ -369,7 +374,7 @@ $licenseUrls = @(
     @{ Dir = "poppler"; Url = "https://raw.githubusercontent.com/oschwartz10612/poppler-windows/master/LICENSE" },
     @{ Dir = "7z"; Url = "https://www.7-zip.org/LICENSE" },
     @{ Dir = "libreoffice"; Url = "https://raw.githubusercontent.com/LibreOffice/core/master/LICENSE" },
-    @{ Dir = "pandoc"; Url = "https://raw.githubusercontent.com/jgm/pandoc/main/LICENSE" },
+    @{ Dir = "pandoc"; Url = "https://raw.githubusercontent.com/jgm/pandoc/main/COPYING.md" },
     @{ Dir = "python"; Url = "https://raw.githubusercontent.com/python/cpython/main/LICENSE" },
     @{ Dir = "playwright"; Url = "https://raw.githubusercontent.com/microsoft/playwright/main/LICENSE" },
     @{ Dir = "rapidocr"; Url = "https://raw.githubusercontent.com/RapidAI/RapidOCR/master/LICENSE" },
