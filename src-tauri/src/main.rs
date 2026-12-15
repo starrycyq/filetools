@@ -17,12 +17,11 @@ const ATTACH_PARENT_PROCESS: u32 = 0xFFFFFFFF;
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() > 1 {
-        // CLI 模式：挂到父终端（cmd/powershell），挂不上就自己分配一个
+        // CLI 模式：尝试挂到父终端（cmd/powershell），挂不上就静默（不弹新窗口）
         #[cfg(windows)]
         unsafe {
-            if AttachConsole(ATTACH_PARENT_PROCESS) == 0 {
-                AllocConsole();
-            }
+            AttachConsole(ATTACH_PARENT_PROCESS);
+            // 不再 AllocConsole：自动化调用时无父控制台，弹窗会干扰用户
         }
         cli::run(args);
     } else {
