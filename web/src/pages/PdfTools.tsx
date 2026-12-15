@@ -35,6 +35,7 @@ interface PdfFile {
 
 function PdfTools() {
     const navigate = useNavigate()
+    const { t } = useTranslation()
     const [files, setFiles] = useState<PdfFile[]>([])
     const [isProcessing, setIsProcessing] = useState(false)
     const [result, setResult] = useState<string | null>(null)
@@ -42,7 +43,7 @@ function PdfTools() {
     const [activeTab, setActiveTab] = useState<'merge' | 'split' | 'compress' | 'rotate' | 'delete' | 'images_to_pdf' | 'watermark' | 'encrypt' | 'to_images' | 'extract_text' | 'merge_pages'>('merge')
     const [rotation, setRotation] = useState(90)
     const [pagesToDelete, setPagesToDelete] = useState('')
-    const [watermarkText, setWatermarkText] = useState('水印文字')
+    const [watermarkText, setWatermarkText] = useState('')
     const [password, setPassword] = useState('')
     const [outputPath, setOutputPath] = useState('')
     const [pageRanges, setPageRanges] = useState('')
@@ -54,7 +55,7 @@ function PdfTools() {
             const selected = await open({
                 multiple: true,
                 filters: [{
-                    name: isImageMode ? '图片文件' : 'PDF文件',
+                    name: isImageMode ? t('pdfTools.filterImage') : t('pdfTools.filterPdf'),
                     extensions: isImageMode ? ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'] : ['pdf']
                 }]
             })
@@ -98,7 +99,7 @@ function PdfTools() {
 
             const selected = await save({
                 filters: [{
-                    name: '输出文件',
+                    name: t('pdfTools.filterOutput'),
                     extensions: extensions[activeTab] || ['pdf']
                 }]
             })
@@ -125,17 +126,17 @@ function PdfTools() {
 
     const handleProcess = async () => {
         if (files.length === 0) {
-            setError('请至少选择一个文件')
+            setError(t('pdfTools.errNoFile'))
             return
         }
 
         if (activeTab === 'merge' && files.length < 2) {
-            setError('合并需要至少两个PDF文件')
+            setError(t('pdfTools.errMergeMin'))
             return
         }
 
         if (!outputPath && activeTab !== 'split') {
-            setError('请选择输出路径')
+            setError(t('pdfTools.errNoOutput'))
             return
         }
 
@@ -220,7 +221,7 @@ function PdfTools() {
                     break
                 case 'merge_pages':
                     if (!pageRanges) {
-                        setError('请输入页码范围')
+                        setError(t('pdfTools.errNoRanges'))
                         setIsProcessing(false)
                         return
                     }
@@ -231,29 +232,29 @@ function PdfTools() {
                     })
                     break
                 default:
-                    throw new Error('未知操作')
+                    throw new Error(t('pdfTools.errUnknown'))
             }
 
             setResult(response)
         } catch (err: unknown) {
-            setError(`处理失败: ${err}`)
+            setError(t('pdfTools.processFail', { msg: err }))
         } finally {
             setIsProcessing(false)
         }
     }
 
     const tabs = [
-        { id: 'merge', label: 'PDF合并', icon: ArrowsMerge },
-        { id: 'split', label: 'PDF拆分', icon: Scissors },
-        { id: 'compress', label: 'PDF压缩', icon: Archive },
-        { id: 'rotate', label: 'PDF旋转', icon: ArrowClockwise },
-        { id: 'delete', label: '删除页面', icon: TrashSimple },
-        { id: 'images_to_pdf', label: '图片转PDF', icon: ImageSquare },
-        { id: 'watermark', label: '添加水印', icon: Drop },
-        { id: 'encrypt', label: 'PDF加密', icon: Lock },
-        { id: 'to_images', label: 'PDF转图片', icon: Image },
-        { id: 'extract_text', label: '提取文字', icon: TextAa },
-        { id: 'merge_pages', label: '页面合并', icon: ListNumbers },
+        { id: 'merge', label: t('pdfTools.tabs.merge'), icon: ArrowsMerge },
+        { id: 'split', label: t('pdfTools.tabs.split'), icon: Scissors },
+        { id: 'compress', label: t('pdfTools.tabs.compress'), icon: Archive },
+        { id: 'rotate', label: t('pdfTools.tabs.rotate'), icon: ArrowClockwise },
+        { id: 'delete', label: t('pdfTools.tabs.delete'), icon: TrashSimple },
+        { id: 'images_to_pdf', label: t('pdfTools.tabs.imagesToPdf'), icon: ImageSquare },
+        { id: 'watermark', label: t('pdfTools.tabs.watermark'), icon: Drop },
+        { id: 'encrypt', label: t('pdfTools.tabs.encrypt'), icon: Lock },
+        { id: 'to_images', label: t('pdfTools.tabs.toImages'), icon: Image },
+        { id: 'extract_text', label: t('pdfTools.tabs.extractText'), icon: TextAa },
+        { id: 'merge_pages', label: t('pdfTools.tabs.mergePages'), icon: ListNumbers },
     ] as const
 
     return (
@@ -263,7 +264,7 @@ function PdfTools() {
                     <div className="flex items-center gap-4 mb-6">
                         <button onClick={() => navigate('/')} className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-800">
                             <ArrowLeft size={20} />
-                            返回首页
+                            {t('common.backHome')}
                         </button>
                     </div>
 
@@ -273,8 +274,8 @@ function PdfTools() {
                                 <FilePdf weight="fill" size={28} className="text-white" />
                             </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-slate-800">PDF 工具箱</h1>
-                                <p className="text-slate-500">合并、拆分、压缩、旋转、删除页面、图片转PDF、水印、加密、转图片、提取文字、页面合并</p>
+                                <h1 className="text-2xl font-bold text-slate-800">{t('pdfTools.title')}</h1>
+                                <p className="text-slate-500">{t('pdfTools.subtitle')}</p>
                             </div>
                         </div>
                     </motion.div>
@@ -305,14 +306,14 @@ function PdfTools() {
                             >
                                 <Upload size={40} className="mx-auto text-slate-400 mb-3" />
                                 <h3 className="text-lg font-medium text-slate-700 mb-1">
-                                    点击选择{activeTab === 'images_to_pdf' ? '图片' : 'PDF'}文件
+                                    {activeTab === 'images_to_pdf' ? t('pdfTools.selectImageTitle') : t('pdfTools.selectFileTitle')}
                                 </h3>
-                                <p className="text-sm text-slate-500">支持多选</p>
+                                <p className="text-sm text-slate-500">{t('pdfTools.multiSelect')}</p>
                             </div>
 
                             {files.length > 0 && (
                                 <div className="mb-6">
-                                    <h3 className="text-sm font-medium text-slate-700 mb-3">已选择的文件 ({files.length})</h3>
+                                    <h3 className="text-sm font-medium text-slate-700 mb-3">{t('pdfTools.selectedFiles', { count: files.length })}</h3>
                                     <div className="space-y-2 max-h-64 overflow-y-auto">
                                         {files.map((file, index) => (
                                             <motion.div
@@ -339,7 +340,7 @@ function PdfTools() {
 
                             {files.length > 0 && activeTab !== 'images_to_pdf' && (
                                 <div className="mb-6">
-                                    <PreviewPanel title="PDF 预览">
+                                    <PreviewPanel title={t('pdfTools.pdfPreview')}>
                                         <PdfPreview filePath={files[0].path} fileName={files[0].name} />
                                     </PreviewPanel>
                                 </div>
@@ -350,28 +351,28 @@ function PdfTools() {
                             <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
                                 {activeTab === 'merge' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">PDF合并</h3>
-                                        <p className="text-sm text-slate-500 mb-6">将多个PDF文件合并为一个文件，按选择顺序排列</p>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('pdfTools.mergeTitle')}</h3>
+                                        <p className="text-sm text-slate-500 mb-6">{t('pdfTools.mergeDesc')}</p>
                                     </>
                                 )}
 
                                 {activeTab === 'split' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">PDF拆分</h3>
-                                        <p className="text-sm text-slate-500 mb-6">将PDF的每一页拆分为单独的文件</p>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('pdfTools.splitTitle')}</h3>
+                                        <p className="text-sm text-slate-500 mb-6">{t('pdfTools.splitDesc')}</p>
                                     </>
                                 )}
 
                                 {activeTab === 'compress' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">PDF压缩</h3>
-                                        <p className="text-sm text-slate-500 mb-6">压缩PDF文件大小，减少存储空间</p>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('pdfTools.compressTitle')}</h3>
+                                        <p className="text-sm text-slate-500 mb-6">{t('pdfTools.compressDesc')}</p>
                                     </>
                                 )}
 
                                 {activeTab === 'rotate' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">PDF旋转</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('pdfTools.rotateTitle')}</h3>
                                         <div className="flex gap-2 mb-6">
                                             {[90, 180, 270].map((deg) => (
                                                 <button key={deg} onClick={() => setRotation(deg)} className={`px-4 py-2 rounded-lg ${rotation === deg ? 'bg-red-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
@@ -384,67 +385,67 @@ function PdfTools() {
 
                                 {activeTab === 'delete' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">删除页面</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('pdfTools.deleteTitle')}</h3>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">要删除的页码（用逗号分隔）</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('pdfTools.deleteLabel')}</label>
                                             <input
                                                 type="text"
                                                 value={pagesToDelete}
                                                 onChange={(e) => setPagesToDelete(e.target.value)}
-                                                placeholder="例如: 1,3,5"
+                                                placeholder={t('pdfTools.deletePlaceholder')}
                                                 className="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500"
                                             />
-                                            <p className="text-xs text-slate-500 mt-1">页码从1开始，多个页码用逗号分隔</p>
+                                            <p className="text-xs text-slate-500 mt-1">{t('pdfTools.deleteHint')}</p>
                                         </div>
                                     </>
                                 )}
 
                                 {activeTab === 'images_to_pdf' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">图片转PDF</h3>
-                                        <p className="text-sm text-slate-500 mb-6">将多张图片合并为一个PDF文件，每张图片占一页</p>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('pdfTools.imagesTitle')}</h3>
+                                        <p className="text-sm text-slate-500 mb-6">{t('pdfTools.imagesDesc')}</p>
                                     </>
                                 )}
 
                                 {activeTab === 'watermark' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">添加水印</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('pdfTools.watermarkTitle')}</h3>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">水印文字</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('pdfTools.watermarkLabel')}</label>
                                             <input
                                                 type="text"
                                                 value={watermarkText}
                                                 onChange={(e) => setWatermarkText(e.target.value)}
-                                                placeholder="请输入水印文字"
+                                                placeholder={t('pdfTools.watermarkPlaceholder')}
                                                 className="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500"
                                             />
-                                            <p className="text-xs text-slate-500 mt-1">在PDF每一页添加文字水印</p>
+                                            <p className="text-xs text-slate-500 mt-1">{t('pdfTools.watermarkHint')}</p>
                                         </div>
                                     </>
                                 )}
 
                                 {activeTab === 'encrypt' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">PDF加密</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('pdfTools.encryptTitle')}</h3>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">密码</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('pdfTools.encryptLabel')}</label>
                                             <input
                                                 type="password"
                                                 value={password}
                                                 onChange={(e) => setPassword(e.target.value)}
-                                                placeholder="请输入密码"
+                                                placeholder={t('pdfTools.encryptPlaceholder')}
                                                 className="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500"
                                             />
-                                            <p className="text-xs text-slate-500 mt-1">设置密码保护PDF文件</p>
+                                            <p className="text-xs text-slate-500 mt-1">{t('pdfTools.encryptHint')}</p>
                                         </div>
                                     </>
                                 )}
 
                                 {activeTab === 'to_images' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">PDF转图片</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('pdfTools.toImagesTitle')}</h3>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">图片格式</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('pdfTools.toImagesLabel')}</label>
                                             <select
                                                 value={imageFormat}
                                                 onChange={(e) => setImageFormat(e.target.value)}
@@ -453,31 +454,31 @@ function PdfTools() {
                                                 <option value="png">PNG</option>
                                                 <option value="jpg">JPG</option>
                                             </select>
-                                            <p className="text-xs text-slate-500 mt-1">将PDF每一页转换为图片</p>
+                                            <p className="text-xs text-slate-500 mt-1">{t('pdfTools.toImagesHint')}</p>
                                         </div>
                                     </>
                                 )}
 
                                 {activeTab === 'extract_text' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">PDF提取文字</h3>
-                                        <p className="text-sm text-slate-500 mb-6">从PDF中提取文字内容，保存为文本文件</p>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('pdfTools.extractTitle')}</h3>
+                                        <p className="text-sm text-slate-500 mb-6">{t('pdfTools.extractDesc')}</p>
                                     </>
                                 )}
 
                                 {activeTab === 'merge_pages' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">PDF页面合并</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('pdfTools.mergePagesTitle')}</h3>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">页码范围</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('pdfTools.mergePagesLabel')}</label>
                                             <input
                                                 type="text"
                                                 value={pageRanges}
                                                 onChange={(e) => setPageRanges(e.target.value)}
-                                                placeholder="例如: 1-5,8,10-12"
+                                                placeholder={t('pdfTools.mergePagesPlaceholder')}
                                                 className="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500"
                                             />
-                                            <p className="text-xs text-slate-500 mt-1">提取指定页码范围，用逗号分隔，支持范围（如1-5）</p>
+                                            <p className="text-xs text-slate-500 mt-1">{t('pdfTools.mergePagesHint')}</p>
                                         </div>
                                     </>
                                 )}
@@ -485,7 +486,7 @@ function PdfTools() {
                                 {/* 输出路径选择 */}
                                 {activeTab !== 'split' && (
                                     <div className="mb-6">
-                                        <label className="block text-sm font-medium text-slate-700 mb-2">输出路径</label>
+                                        <label className="block text-sm font-medium text-slate-700 mb-2">{t('pdfTools.outputLabel')}</label>
                                         <button
                                             onClick={activeTab === 'to_images' ? selectOutputDir : selectOutputPath}
                                             className="w-full p-4 border-2 border-dashed border-slate-300 rounded-xl hover:border-red-400 transition-colors text-left"
@@ -494,10 +495,10 @@ function PdfTools() {
                                                 <FilePdf size={24} className="text-slate-400" />
                                                 <div>
                                                     <p className="font-medium text-slate-700">
-                                                        {outputPath ? outputPath.split(/[/\\]/).pop() : '选择输出位置'}
+                                                        {outputPath ? outputPath.split(/[/\\]/).pop() : t('pdfTools.outputPlaceholder')}
                                                     </p>
                                                     <p className="text-sm text-slate-500">
-                                                        {outputPath || '点击选择'}
+                                                        {outputPath || t('pdfTools.outputClick')}
                                                     </p>
                                                 </div>
                                             </div>
@@ -507,7 +508,7 @@ function PdfTools() {
 
                                 <div className="flex items-center justify-between">
                                     <div className="text-sm text-slate-500">
-                                        {files.length > 0 ? <span>已选择 {files.length} 个文件</span> : <span>请选择文件</span>}
+                                        {files.length > 0 ? <span>{t('pdfTools.fileCount', { count: files.length })}</span> : <span>{t('pdfTools.noFileSelected')}</span>}
                                     </div>
                                     <button
                                         onClick={handleProcess}
@@ -520,12 +521,12 @@ function PdfTools() {
                                         {isProcessing ? (
                                             <>
                                                 <Spinner size={18} className="animate-spin" />
-                                                处理中...
+                                                {t('common.processing')}
                                             </>
                                         ) : (
                                             <>
                                                 <Download size={18} />
-                                                开始处理
+                                                {t('common.start')}
                                             </>
                                         )}
                                     </button>
@@ -556,15 +557,15 @@ function PdfTools() {
                         <div className="flex flex-wrap justify-center gap-4 text-sm text-slate-600">
                             <span className="flex items-center gap-2">
                                 <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                                100% 本地处理
+                                {t('pdfTools.localProcessing')}
                             </span>
                             <span className="flex items-center gap-2">
                                 <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-                                文件不上传服务器
+                                {t('pdfTools.noUpload')}
                             </span>
                             <span className="flex items-center gap-2">
                                 <span className="w-2 h-2 rounded-full bg-orange-500"></span>
-                                保留原始质量
+                                {t('pdfTools.keepQuality')}
                             </span>
                         </div>
                     </motion.div>

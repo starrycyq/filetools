@@ -22,18 +22,19 @@ import ToolChecker from '../components/ToolChecker'
 
 type ArchiveTab = 'compress' | 'extract' | 'list' | 'test' | 'batch_zip'
 
-const tabs: { id: ArchiveTab; label: string; icon: ElementType; desc: string }[] = [
-    { id: 'compress', label: '压缩', icon: FileArrowUp, desc: '7z / ZIP / TAR / GZip' },
-    { id: 'extract', label: '解压', icon: FileArrowDown, desc: '7z / ZIP / RAR / TAR / GZip' },
-    { id: 'list', label: '浏览内容', icon: Eye, desc: '查看压缩包内文件列表' },
-    { id: 'test', label: '校验', icon: SealCheck, desc: '测试压缩包完整性' },
-    { id: 'batch_zip', label: '批量ZIP', icon: FileZip, desc: '多文件打包为 ZIP' },
-]
-
 export default function ArchiveTools() {
-  const { t } = useTranslation()
+    const { t } = useTranslation()
     const navigate = useNavigate()
     const [activeTab, setActiveTab] = useState<ArchiveTab>('compress')
+
+    const tabs: { id: ArchiveTab; label: string; icon: ElementType; desc: string }[] = [
+        { id: 'compress', label: t('archiveTools.tabs.compress'), icon: FileArrowUp, desc: '7z / ZIP / TAR / GZip' },
+        { id: 'extract', label: t('archiveTools.tabs.extract'), icon: FileArrowDown, desc: '7z / ZIP / RAR / TAR / GZip' },
+        { id: 'list', label: t('archiveTools.tabs.list'), icon: Eye, desc: t('archiveTools.tabDescs.list') },
+        { id: 'test', label: t('archiveTools.tabs.test'), icon: SealCheck, desc: t('archiveTools.tabDescs.test') },
+        { id: 'batch_zip', label: t('archiveTools.tabs.batchZip'), icon: FileZip, desc: t('archiveTools.tabDescs.batchZip') },
+    ]
+
     const [file, setFile] = useState<{ name: string; path: string } | null>(null)
     const [isProcessing, setIsProcessing] = useState(false)
     const [result, setResult] = useState<string | null>(null)
@@ -45,8 +46,8 @@ export default function ArchiveTools() {
 
     const pickFile = async (multiple = false) => {
         const filter = activeTab === 'compress' || activeTab === 'batch_zip'
-            ? [{ name: '所有文件', extensions: ['*'] }]
-            : [{ name: '压缩包', extensions: ['7z', 'zip', 'rar', 'tar', 'gz', 'bz2', 'xz'] }]
+            ? [{ name: t('archiveTools.filterAll'), extensions: ['*'] }]
+            : [{ name: t('archiveTools.filterArchive'), extensions: ['7z', 'zip', 'rar', 'tar', 'gz', 'bz2', 'xz'] }]
         const result = await open({ multiple, filters: filter })
         if (result) {
             if (activeTab === 'batch_zip' && multiple) {
@@ -61,7 +62,7 @@ export default function ArchiveTools() {
     }
 
     const pickDir = async () => {
-        const result = await open({ directory: true, title: '选择输出目录' })
+        const result = await open({ directory: true, title: t('archiveTools.outDirTitle') })
         return result as string | null
     }
 
@@ -107,7 +108,7 @@ export default function ArchiveTools() {
             }
             setResult(res)
         } catch (e: unknown) {
-            setError(typeof e === 'string' ? e : (e as Error).message || '操作失败')
+            setError(typeof e === 'string' ? e : (e as Error).message || t('archiveTools.opFailed'))
         } finally {
             setIsProcessing(false)
         }
@@ -120,9 +121,9 @@ export default function ArchiveTools() {
             <header className="px-6 py-4 border-b border-slate-200 bg-white flex items-center gap-4">
                 <button onClick={() => navigate('/')} className="flex items-center gap-2 p-2 hover:bg-slate-100 rounded-lg transition-colors">
                     <ArrowLeft size={20} className="text-slate-600" />
-                    <span className="font-medium text-slate-600">返回首页</span>
+                    <span className="font-medium text-slate-600">{t('common.backHome')}</span>
                 </button>
-                    <h1 className="text-xl font-bold text-slate-800">压缩与解压</h1>
+                    <h1 className="text-xl font-bold text-slate-800">{t('archiveTools.title')}</h1>
                 <span className="flex items-center gap-1 px-2 py-0.5 bg-orange-100 text-orange-700 text-xs rounded-full font-medium">
                     <FileZip size={12} /> 7-Zip
                 </span>
@@ -153,7 +154,7 @@ export default function ArchiveTools() {
                 {/* Compress format selector */}
                 {activeTab === 'compress' && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4 bg-white rounded-xl border border-slate-200">
-                        <h3 className="text-sm font-semibold text-slate-700 mb-3">压缩格式</h3>
+                        <h3 className="text-sm font-semibold text-slate-700 mb-3">{t('archiveTools.compressFormat')}</h3>
                         <div className="flex flex-wrap gap-2">
                             {['zip', '7z', 'tar', 'gzip'].map(f => (
                                 <button key={f} onClick={() => setArchiveFormat(f)}
@@ -168,10 +169,10 @@ export default function ArchiveTools() {
                 <motion.div layout className="p-4 bg-white rounded-xl border border-slate-200">
                     <div className="flex items-center justify-between mb-3">
                         <h3 className="text-sm font-semibold text-slate-700">
-                            {activeTab === 'compress' ? '选择文件或目录' : '选择压缩包'}
+                            {activeTab === 'compress' ? t('archiveTools.selectFileOrDir') : t('archiveTools.selectArchive')}
                         </h3>
                         <button onClick={() => pickFile(activeTab === 'batch_zip')} className="px-4 py-2 bg-orange-500 text-white text-sm rounded-lg hover:bg-orange-600 transition-colors">
-                            选择文件
+                            {t('archiveTools.selectFile')}
                         </button>
                     </div>
                     {batchFiles.length > 0 && activeTab === 'batch_zip' && (
@@ -181,7 +182,7 @@ export default function ArchiveTools() {
                                     <FileZip size={16} className="text-slate-400" />
                                     <span className="flex-1 text-sm text-slate-700 truncate">{f.split(/[/\\]/).pop()}</span>
                                     {!isProcessing && (
-                                        <button onClick={() => setBatchFiles(batchFiles.filter((_, idx) => idx !== i))} className="text-xs text-slate-400 hover:text-red-500">移除</button>
+                                        <button onClick={() => setBatchFiles(batchFiles.filter((_, idx) => idx !== i))} className="text-xs text-slate-400 hover:text-red-500">{t('archiveTools.remove')}</button>
                                     )}
                                 </div>
                             ))}
@@ -192,7 +193,7 @@ export default function ArchiveTools() {
                             <FileZip size={20} className="text-slate-500" />
                             <span className="flex-1 text-sm text-slate-700 truncate">{file.name}</span>
                             {!isProcessing && (
-                                <button onClick={() => setFile(null)} className="text-xs text-slate-400 hover:text-red-500">移除</button>
+                                <button onClick={() => setFile(null)} className="text-xs text-slate-400 hover:text-red-500">{t('archiveTools.remove')}</button>
                             )}
                         </div>
                     )}
@@ -201,7 +202,7 @@ export default function ArchiveTools() {
                 {/* 预览 */}
                 {file && activeTab !== 'compress' && (
                     <motion.div layout>
-                        <PreviewPanel title="压缩包预览">
+                        <PreviewPanel title={t('archiveTools.preview')}>
                             <ArchivePreview filePath={file.path} fileName={file.name} />
                         </PreviewPanel>
                     </motion.div>
@@ -215,8 +216,8 @@ export default function ArchiveTools() {
                             : 'bg-orange-500 text-white hover:bg-orange-600 shadow-lg shadow-orange-200'
                             }`}>
                         {isProcessing ? (
-                            <span className="flex items-center justify-center gap-2"><Spinner size={18} className="animate-spin" />处理中...</span>
-                        ) : activeTab === 'compress' ? '开始压缩' : activeTab === 'extract' ? '开始解压' : activeTab === 'list' ? '浏览内容' : activeTab === 'test' ? '开始校验' : '打包ZIP'}
+                            <span className="flex items-center justify-center gap-2"><Spinner size={18} className="animate-spin" />{t('common.processing')}</span>
+                        ) : activeTab === 'compress' ? t('archiveTools.startCompress') : activeTab === 'extract' ? t('archiveTools.startExtract') : activeTab === 'list' ? t('archiveTools.browse') : activeTab === 'test' ? t('archiveTools.startTest') : t('archiveTools.packZip')}
                     </button>
                 </motion.div>
 

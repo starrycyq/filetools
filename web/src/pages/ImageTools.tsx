@@ -44,6 +44,7 @@ interface ImageInfo {
 
 function ImageTools() {
     const navigate = useNavigate()
+    const { t } = useTranslation()
     const [files, setFiles] = useState<ImageFile[]>([])
     const [isProcessing, setIsProcessing] = useState(false)
     const [result, setResult] = useState<string | null>(null)
@@ -72,7 +73,7 @@ function ImageTools() {
     const [watermarkPath, setWatermarkPath] = useState('')
     const [watermarkOpacity, setWatermarkOpacity] = useState(0.5)
     const [watermarkPosition, setWatermarkPosition] = useState<'center' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'>('center')
-    const [textWatermarkText, setTextWatermarkText] = useState('水印文字')
+    const [textWatermarkText, setTextWatermarkText] = useState('')
     const [textWatermarkFontSize, setTextWatermarkFontSize] = useState(48)
     const [textWatermarkColor, setTextWatermarkColor] = useState('#ffffff')
     const [imageInfo, setImageInfo] = useState<ImageInfo | null>(null)
@@ -82,7 +83,7 @@ function ImageTools() {
             const selected = await open({
                 multiple: true,
                 filters: [{
-                    name: '图片文件',
+                    name: t('imageTools.filterImage'),
                     extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'tiff', 'ico']
                 }]
             })
@@ -99,7 +100,7 @@ function ImageTools() {
                 setError(null)
             }
         } catch (err) {
-            setError(`选择文件失败: ${err}`)
+            setError(t('imageTools.selectFileFail', { msg: err }))
         }
     }
 
@@ -108,7 +109,7 @@ function ImageTools() {
             const selected = await open({
                 multiple: false,
                 filters: [{
-                    name: '水印图片',
+                    name: t('imageTools.filterWatermark'),
                     extensions: ['png', 'jpg', 'jpeg', 'webp']
                 }]
             })
@@ -116,7 +117,7 @@ function ImageTools() {
                 setWatermarkPath(selected)
             }
         } catch (err) {
-            setError(`选择水印图片失败: ${err}`)
+            setError(t('imageTools.selectWatermarkFail', { msg: err }))
         }
     }
 
@@ -131,19 +132,19 @@ function ImageTools() {
         try {
             const selected = await open({
                 directory: true,
-                title: '选择输出目录'
+                title: t('imageTools.outDirTitle')
             })
             if (selected) {
                 setOutputPath(selected as string)
             }
         } catch (err) {
-            setError(`选择输出目录失败: ${err}`)
+            setError(t('imageTools.selectDirFail', { msg: err }))
         }
     }
 
     const handleProcess = async () => {
         if (files.length === 0) {
-            setError('请至少选择一个图片文件')
+            setError(t('imageTools.errNoImage'))
             return
         }
 
@@ -262,7 +263,7 @@ function ImageTools() {
                     break
                 case 'concat':
                     if (files.length < 2) {
-                        setError('图片拼接至少需要2张图片')
+                        setError(t('imageTools.errConcatMin'))
                         setIsProcessing(false)
                         return
                     }
@@ -274,7 +275,7 @@ function ImageTools() {
                     break
                 case 'watermark':
                     if (!watermarkPath) {
-                        setError('请选择水印图片')
+                        setError(t('imageTools.errNoWatermark'))
                         setIsProcessing(false)
                         return
                     }
@@ -304,37 +305,37 @@ function ImageTools() {
                     setIsProcessing(false)
                     return
                 default:
-                    setError('未知操作')
+                    setError(t('imageTools.errUnknown'))
                     setIsProcessing(false)
                     return
             }
 
             setResult(response)
         } catch (err) {
-            setError(`处理失败: ${err}`)
+            setError(t('imageTools.processFail', { msg: err }))
         } finally {
             setIsProcessing(false)
         }
     }
 
     const tabs = [
-        { id: 'compress', label: '压缩', icon: ArrowsMerge },
-        { id: 'convert', label: '格式转换', icon: Swap },
-        { id: 'resize', label: '调整尺寸', icon: Resize },
-        { id: 'crop', label: '裁剪', icon: Selection },
-        { id: 'rotate', label: '旋转', icon: ArrowClockwise },
-        { id: 'grayscale', label: '灰度', icon: CircleHalfTilt },
-        { id: 'flip', label: '翻转', icon: FlipHorizontal },
-        { id: 'brightness', label: '亮度', icon: Sun },
-        { id: 'contrast', label: '对比度', icon: CircleHalf },
-        { id: 'percentage', label: '按比例', icon: Percent },
-        { id: 'border', label: '边框', icon: Selection },
-        { id: 'blur', label: '模糊', icon: CircleHalfTilt },
-        { id: 'sharpen', label: '锐化', icon: CircleHalf },
-        { id: 'concat', label: '拼接', icon: ArrowsMerge },
-        { id: 'watermark', label: '图片水印', icon: Drop },
-        { id: 'text_watermark', label: '文字水印', icon: TextAa },
-        { id: 'info', label: '图片信息', icon: Info },
+        { id: 'compress', label: t('imageTools.tabs.compress'), icon: ArrowsMerge },
+        { id: 'convert', label: t('imageTools.tabs.convert'), icon: Swap },
+        { id: 'resize', label: t('imageTools.tabs.resize'), icon: Resize },
+        { id: 'crop', label: t('imageTools.tabs.crop'), icon: Selection },
+        { id: 'rotate', label: t('imageTools.tabs.rotate'), icon: ArrowClockwise },
+        { id: 'grayscale', label: t('imageTools.tabs.grayscale'), icon: CircleHalfTilt },
+        { id: 'flip', label: t('imageTools.tabs.flip'), icon: FlipHorizontal },
+        { id: 'brightness', label: t('imageTools.tabs.brightness'), icon: Sun },
+        { id: 'contrast', label: t('imageTools.tabs.contrast'), icon: CircleHalf },
+        { id: 'percentage', label: t('imageTools.tabs.percentage'), icon: Percent },
+        { id: 'border', label: t('imageTools.tabs.border'), icon: Selection },
+        { id: 'blur', label: t('imageTools.tabs.blur'), icon: CircleHalfTilt },
+        { id: 'sharpen', label: t('imageTools.tabs.sharpen'), icon: CircleHalf },
+        { id: 'concat', label: t('imageTools.tabs.concat'), icon: ArrowsMerge },
+        { id: 'watermark', label: t('imageTools.tabs.watermark'), icon: Drop },
+        { id: 'text_watermark', label: t('imageTools.tabs.textWatermark'), icon: TextAa },
+        { id: 'info', label: t('imageTools.tabs.info'), icon: Info },
     ] as const
 
     return (
@@ -344,7 +345,7 @@ function ImageTools() {
                     <div className="flex items-center gap-4 mb-6">
                         <button onClick={() => navigate('/')} className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-800">
                             <ArrowLeft size={20} />
-                            返回首页
+                            {t('common.backHome')}
                         </button>
                     </div>
 
@@ -354,8 +355,8 @@ function ImageTools() {
                                 <Image weight="fill" size={28} className="text-white" />
                             </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-slate-800">图片工具箱</h1>
-                                <p className="text-slate-500">压缩、格式转换、调整尺寸、裁剪、旋转、水印、灰度等</p>
+                                <h1 className="text-2xl font-bold text-slate-800">{t('imageTools.title')}</h1>
+                                <p className="text-slate-500">{t('imageTools.subtitle')}</p>
                             </div>
                         </div>
                     </motion.div>
@@ -385,13 +386,13 @@ function ImageTools() {
                                 className="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50/50 transition-all mb-6"
                             >
                                 <Upload size={40} className="mx-auto text-slate-400 mb-3" />
-                                <h3 className="text-lg font-medium text-slate-700 mb-1">点击选择图片文件</h3>
-                                <p className="text-sm text-slate-500">支持多选，支持常见图片格式</p>
+                                <h3 className="text-lg font-medium text-slate-700 mb-1">{t('imageTools.selectFileTitle')}</h3>
+                                <p className="text-sm text-slate-500">{t('imageTools.selectHint')}</p>
                             </div>
 
                             {files.length > 0 && (
                                 <div className="mb-6">
-                                    <h3 className="text-sm font-medium text-slate-700 mb-3">已选择的文件 ({files.length})</h3>
+                                    <h3 className="text-sm font-medium text-slate-700 mb-3">{t('imageTools.selectedFiles', { count: files.length })}</h3>
                                     <div className="space-y-2 max-h-64 overflow-y-auto">
                                         {files.map((file, index) => (
                                             <motion.div
@@ -418,7 +419,7 @@ function ImageTools() {
 
                             {files.length > 0 && (
                                 <div className="mb-6">
-                                    <PreviewPanel title="图片预览">
+                                    <PreviewPanel title={t('imageTools.preview')}>
                                         <ImagePreview filePath={files[0].path} fileName={files[0].name} />
                                     </PreviewPanel>
                                 </div>
@@ -429,13 +430,13 @@ function ImageTools() {
                             <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
                                 {activeTab === 'compress' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">压缩设置</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.compressTitle')}</h3>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">压缩质量: {quality}%</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.quality')}: {quality}%</label>
                                             <input type="range" min="10" max="100" value={quality} onChange={(e) => setQuality(parseInt(e.target.value))} className="w-full" />
                                             <div className="flex justify-between text-xs text-slate-500 mt-1">
-                                                <span>更小文件</span>
-                                                <span>更高质量</span>
+                                                <span>{t('imageTools.smaller')}</span>
+                                                <span>{t('imageTools.higherQuality')}</span>
                                             </div>
                                         </div>
                                     </>
@@ -443,9 +444,9 @@ function ImageTools() {
 
                                 {activeTab === 'convert' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">格式转换</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.convertTitle')}</h3>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">目标格式</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.targetFormat')}</label>
                                             <select value={targetFormat} onChange={(e) => setTargetFormat(e.target.value)} className="w-full p-2 border border-slate-300 rounded-lg">
                                                 <option value="jpg">JPG</option>
                                                 <option value="png">PNG</option>
@@ -459,14 +460,14 @@ function ImageTools() {
 
                                 {activeTab === 'resize' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">调整尺寸</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.resizeTitle')}</h3>
                                         <div className="grid grid-cols-2 gap-4 mb-4">
                                             <div>
-                                                <label className="block text-sm font-medium text-slate-700 mb-2">宽度 (px)</label>
+                                                <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.width')}</label>
                                                 <input type="number" value={width} onChange={(e) => setWidth(parseInt(e.target.value) || 0)} className="w-full p-2 border border-slate-300 rounded-lg" />
                                             </div>
                                             <div>
-                                                <label className="block text-sm font-medium text-slate-700 mb-2">高度 (px)</label>
+                                                <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.height')}</label>
                                                 <input type="number" value={height} onChange={(e) => setHeight(parseInt(e.target.value) || 0)} className="w-full p-2 border border-slate-300 rounded-lg" />
                                             </div>
                                         </div>
@@ -486,22 +487,22 @@ function ImageTools() {
 
                                 {activeTab === 'crop' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">裁剪设置</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.cropTitle')}</h3>
                                         <div className="grid grid-cols-2 gap-4 mb-6">
                                             <div>
-                                                <label className="block text-sm font-medium text-slate-700 mb-2">X 偏移</label>
+                                                <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.offsetX')}</label>
                                                 <input type="number" value={cropX} onChange={(e) => setCropX(parseInt(e.target.value) || 0)} className="w-full p-2 border border-slate-300 rounded-lg" />
                                             </div>
                                             <div>
-                                                <label className="block text-sm font-medium text-slate-700 mb-2">Y 偏移</label>
+                                                <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.offsetY')}</label>
                                                 <input type="number" value={cropY} onChange={(e) => setCropY(parseInt(e.target.value) || 0)} className="w-full p-2 border border-slate-300 rounded-lg" />
                                             </div>
                                             <div>
-                                                <label className="block text-sm font-medium text-slate-700 mb-2">宽度</label>
+                                                <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.cropWidth')}</label>
                                                 <input type="number" value={cropWidth} onChange={(e) => setCropWidth(parseInt(e.target.value) || 0)} className="w-full p-2 border border-slate-300 rounded-lg" />
                                             </div>
                                             <div>
-                                                <label className="block text-sm font-medium text-slate-700 mb-2">高度</label>
+                                                <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.cropHeight')}</label>
                                                 <input type="number" value={cropHeight} onChange={(e) => setCropHeight(parseInt(e.target.value) || 0)} className="w-full p-2 border border-slate-300 rounded-lg" />
                                             </div>
                                         </div>
@@ -510,7 +511,7 @@ function ImageTools() {
 
                                 {activeTab === 'rotate' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">旋转设置</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.rotateTitle')}</h3>
                                         <div className="flex gap-2 mb-6">
                                             {[90, 180, 270].map((deg) => (
                                                 <button key={deg} onClick={() => setRotation(deg)} className={`px-4 py-2 rounded-lg ${rotation === deg ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
@@ -523,13 +524,13 @@ function ImageTools() {
 
                                 {activeTab === 'flip' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">翻转设置</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.flipTitle')}</h3>
                                         <div className="flex gap-2 mb-6">
                                             <button onClick={() => setFlipDirection('horizontal')} className={`px-4 py-2 rounded-lg ${flipDirection === 'horizontal' ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
-                                                水平翻转
+                                                {t('imageTools.flipHorizontal')}
                                             </button>
                                             <button onClick={() => setFlipDirection('vertical')} className={`px-4 py-2 rounded-lg ${flipDirection === 'vertical' ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
-                                                垂直翻转
+                                                {t('imageTools.flipVertical')}
                                             </button>
                                         </div>
                                     </>
@@ -537,20 +538,20 @@ function ImageTools() {
 
                                 {activeTab === 'grayscale' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">灰度转换</h3>
-                                        <p className="text-sm text-slate-500 mb-6">将彩色图片转换为灰度图片</p>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.grayscaleTitle')}</h3>
+                                        <p className="text-sm text-slate-500 mb-6">{t('imageTools.grayscaleDesc')}</p>
                                     </>
                                 )}
 
                                 {activeTab === 'brightness' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">亮度调整</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.brightnessTitle')}</h3>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">亮度: {brightness}</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.brightness')}: {brightness}</label>
                                             <input type="range" min="-100" max="100" value={brightness} onChange={(e) => setBrightness(parseInt(e.target.value))} className="w-full" />
                                             <div className="flex justify-between text-xs text-slate-500 mt-1">
-                                                <span>更暗</span>
-                                                <span>更亮</span>
+                                                <span>{t('imageTools.darker')}</span>
+                                                <span>{t('imageTools.brighter')}</span>
                                             </div>
                                         </div>
                                     </>
@@ -558,13 +559,13 @@ function ImageTools() {
 
                                 {activeTab === 'contrast' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">对比度调整</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.contrastTitle')}</h3>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">对比度: {contrast.toFixed(2)}</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.contrast')}: {contrast.toFixed(2)}</label>
                                             <input type="range" min="0.5" max="2.0" step="0.1" value={contrast} onChange={(e) => setContrast(parseFloat(e.target.value))} className="w-full" />
                                             <div className="flex justify-between text-xs text-slate-500 mt-1">
-                                                <span>更低</span>
-                                                <span>更高</span>
+                                                <span>{t('imageTools.lower')}</span>
+                                                <span>{t('imageTools.higher')}</span>
                                             </div>
                                         </div>
                                     </>
@@ -572,13 +573,13 @@ function ImageTools() {
 
                                 {activeTab === 'percentage' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">按比例调整尺寸</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.percentageTitle')}</h3>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">比例: {percentage}%</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.percentage')}: {percentage}%</label>
                                             <input type="range" min="10" max="200" value={percentage} onChange={(e) => setPercentage(parseInt(e.target.value))} className="w-full" />
                                             <div className="flex justify-between text-xs text-slate-500 mt-1">
-                                                <span>更小</span>
-                                                <span>更大</span>
+                                                <span>{t('imageTools.smallerRatio')}</span>
+                                                <span>{t('imageTools.largerRatio')}</span>
                                             </div>
                                         </div>
                                     </>
@@ -586,19 +587,19 @@ function ImageTools() {
 
                                 {activeTab === 'border' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">添加边框</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.borderTitle')}</h3>
                                         <div className="mb-4">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">边框大小: {borderSize}px</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.borderSize')}: {borderSize}px</label>
                                             <input type="range" min="1" max="100" value={borderSize} onChange={(e) => setBorderSize(parseInt(e.target.value))} className="w-full" />
                                         </div>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">边框颜色</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.borderColor')}</label>
                                             <select value={borderColor} onChange={(e) => setBorderColor(e.target.value)} className="w-full p-2 border border-slate-300 rounded-lg">
-                                                <option value="white">白色</option>
-                                                <option value="black">黑色</option>
-                                                <option value="red">红色</option>
-                                                <option value="blue">蓝色</option>
-                                                <option value="green">绿色</option>
+                                                <option value="white">{t('imageTools.colorWhite')}</option>
+                                                <option value="black">{t('imageTools.colorBlack')}</option>
+                                                <option value="red">{t('imageTools.colorRed')}</option>
+                                                <option value="blue">{t('imageTools.colorBlue')}</option>
+                                                <option value="green">{t('imageTools.colorGreen')}</option>
                                             </select>
                                         </div>
                                     </>
@@ -606,13 +607,13 @@ function ImageTools() {
 
                                 {activeTab === 'blur' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">模糊效果</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.blurTitle')}</h3>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">模糊强度: {blurSigma.toFixed(1)}</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.blurStrength')}: {blurSigma.toFixed(1)}</label>
                                             <input type="range" min="0.1" max="10" step="0.1" value={blurSigma} onChange={(e) => setBlurSigma(parseFloat(e.target.value))} className="w-full" />
                                             <div className="flex justify-between text-xs text-slate-500 mt-1">
-                                                <span>轻微</span>
-                                                <span>强烈</span>
+                                                <span>{t('imageTools.subtle')}</span>
+                                                <span>{t('imageTools.strong')}</span>
                                             </div>
                                         </div>
                                     </>
@@ -620,17 +621,17 @@ function ImageTools() {
 
                                 {activeTab === 'sharpen' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">锐化效果</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.sharpenTitle')}</h3>
                                         <div className="mb-4">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">锐化半径: {sharpenSigma.toFixed(1)}</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.sharpenRadius')}: {sharpenSigma.toFixed(1)}</label>
                                             <input type="range" min="0.1" max="5" step="0.1" value={sharpenSigma} onChange={(e) => setSharpenSigma(parseFloat(e.target.value))} className="w-full" />
                                         </div>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">锐化强度: {sharpenAmount.toFixed(1)}</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.sharpenStrength')}: {sharpenAmount.toFixed(1)}</label>
                                             <input type="range" min="0.1" max="5" step="0.1" value={sharpenAmount} onChange={(e) => setSharpenAmount(parseFloat(e.target.value))} className="w-full" />
                                             <div className="flex justify-between text-xs text-slate-500 mt-1">
-                                                <span>轻微</span>
-                                                <span>强烈</span>
+                                                <span>{t('imageTools.subtle')}</span>
+                                                <span>{t('imageTools.strong')}</span>
                                             </div>
                                         </div>
                                     </>
@@ -638,52 +639,52 @@ function ImageTools() {
 
                                 {activeTab === 'concat' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">图片拼接</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.concatTitle')}</h3>
                                         <div className="flex gap-2 mb-6">
                                             <button onClick={() => setConcatDirection('horizontal')} className={`px-4 py-2 rounded-lg ${concatDirection === 'horizontal' ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
-                                                水平拼接
+                                                {t('imageTools.concatHorizontal')}
                                             </button>
                                             <button onClick={() => setConcatDirection('vertical')} className={`px-4 py-2 rounded-lg ${concatDirection === 'vertical' ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
-                                                垂直拼接
+                                                {t('imageTools.concatVertical')}
                                             </button>
                                         </div>
-                                        <p className="text-sm text-slate-500">需要至少选择2张图片</p>
+                                        <p className="text-sm text-slate-500">{t('imageTools.concatHint')}</p>
                                     </>
                                 )}
 
                                 {activeTab === 'watermark' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">图片水印</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.watermarkTitle')}</h3>
                                         <div className="mb-4">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">水印图片</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.watermarkImage')}</label>
                                             <div className="flex gap-2">
                                                 <input
                                                     type="text"
                                                     value={watermarkPath}
                                                     onChange={(e) => setWatermarkPath(e.target.value)}
-                                                    placeholder="选择水印图片"
+                                                    placeholder={t('imageTools.watermarkPlaceholder')}
                                                     className="flex-1 p-2 border border-slate-300 rounded-lg"
                                                 />
                                                 <button
                                                     onClick={handleWatermarkSelect}
                                                     className="px-4 py-2 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200"
                                                 >
-                                                    选择
+                                                    {t('imageTools.select')}
                                                 </button>
                                             </div>
                                         </div>
                                         <div className="mb-4">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">透明度: {(watermarkOpacity * 100).toFixed(0)}%</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.opacity')}: {(watermarkOpacity * 100).toFixed(0)}%</label>
                                             <input type="range" min="0.1" max="1" step="0.1" value={watermarkOpacity} onChange={(e) => setWatermarkOpacity(parseFloat(e.target.value))} className="w-full" />
                                         </div>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">位置</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.position')}</label>
                                             <select value={watermarkPosition} onChange={(e) => setWatermarkPosition(e.target.value as typeof watermarkPosition)} className="w-full p-2 border border-slate-300 rounded-lg">
-                                                <option value="center">居中</option>
-                                                <option value="top-left">左上角</option>
-                                                <option value="top-right">右上角</option>
-                                                <option value="bottom-left">左下角</option>
-                                                <option value="bottom-right">右下角</option>
+                                                <option value="center">{t('imageTools.posCenter')}</option>
+                                                <option value="top-left">{t('imageTools.posTopLeft')}</option>
+                                                <option value="top-right">{t('imageTools.posTopRight')}</option>
+                                                <option value="bottom-left">{t('imageTools.posBottomLeft')}</option>
+                                                <option value="bottom-right">{t('imageTools.posBottomRight')}</option>
                                             </select>
                                         </div>
                                     </>
@@ -691,9 +692,9 @@ function ImageTools() {
 
                                 {activeTab === 'text_watermark' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">文字水印</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.textWatermarkTitle')}</h3>
                                         <div className="mb-4">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">水印文字</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.watermarkText')}</label>
                                             <input
                                                 type="text"
                                                 value={textWatermarkText}
@@ -703,26 +704,26 @@ function ImageTools() {
                                         </div>
                                         <div className="grid grid-cols-2 gap-4 mb-4">
                                             <div>
-                                                <label className="block text-sm font-medium text-slate-700 mb-2">字体大小</label>
+                                                <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.fontSize')}</label>
                                                 <input type="number" value={textWatermarkFontSize} onChange={(e) => setTextWatermarkFontSize(parseInt(e.target.value) || 48)} className="w-full p-2 border border-slate-300 rounded-lg" />
                                             </div>
                                             <div>
-                                                <label className="block text-sm font-medium text-slate-700 mb-2">颜色</label>
+                                                <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.color')}</label>
                                                 <input type="color" value={textWatermarkColor} onChange={(e) => setTextWatermarkColor(e.target.value)} className="w-full h-10 border border-slate-300 rounded-lg" />
                                             </div>
                                         </div>
                                         <div className="mb-4">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">透明度: {(watermarkOpacity * 100).toFixed(0)}%</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.opacity')}: {(watermarkOpacity * 100).toFixed(0)}%</label>
                                             <input type="range" min="0.1" max="1" step="0.1" value={watermarkOpacity} onChange={(e) => setWatermarkOpacity(parseFloat(e.target.value))} className="w-full" />
                                         </div>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">位置</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.position')}</label>
                                             <select value={watermarkPosition} onChange={(e) => setWatermarkPosition(e.target.value as typeof watermarkPosition)} className="w-full p-2 border border-slate-300 rounded-lg">
-                                                <option value="center">居中</option>
-                                                <option value="top-left">左上角</option>
-                                                <option value="top-right">右上角</option>
-                                                <option value="bottom-left">左下角</option>
-                                                <option value="bottom-right">右下角</option>
+                                                <option value="center">{t('imageTools.posCenter')}</option>
+                                                <option value="top-left">{t('imageTools.posTopLeft')}</option>
+                                                <option value="top-right">{t('imageTools.posTopRight')}</option>
+                                                <option value="bottom-left">{t('imageTools.posBottomLeft')}</option>
+                                                <option value="bottom-right">{t('imageTools.posBottomRight')}</option>
                                             </select>
                                         </div>
                                     </>
@@ -730,28 +731,28 @@ function ImageTools() {
 
                                 {activeTab === 'info' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">图片信息</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('imageTools.infoTitle')}</h3>
                                         {imageInfo ? (
                                             <div className="space-y-3 mb-6">
                                                 <div className="flex justify-between p-3 bg-slate-50 rounded-lg">
-                                                    <span className="text-slate-600">尺寸</span>
+                                                    <span className="text-slate-600">{t('imageTools.infoSize')}</span>
                                                     <span className="font-medium">{imageInfo.width} x {imageInfo.height}</span>
                                                 </div>
                                                 <div className="flex justify-between p-3 bg-slate-50 rounded-lg">
-                                                    <span className="text-slate-600">格式</span>
+                                                    <span className="text-slate-600">{t('imageTools.infoFormat')}</span>
                                                     <span className="font-medium">{imageInfo.format.toUpperCase()}</span>
                                                 </div>
                                                 <div className="flex justify-between p-3 bg-slate-50 rounded-lg">
-                                                    <span className="text-slate-600">文件大小</span>
+                                                    <span className="text-slate-600">{t('imageTools.infoFileSize')}</span>
                                                     <span className="font-medium">{(imageInfo.file_size / 1024).toFixed(2)} KB</span>
                                                 </div>
                                                 <div className="flex justify-between p-3 bg-slate-50 rounded-lg">
-                                                    <span className="text-slate-600">颜色类型</span>
+                                                    <span className="text-slate-600">{t('imageTools.infoColorType')}</span>
                                                     <span className="font-medium">{imageInfo.color_type}</span>
                                                 </div>
                                             </div>
                                         ) : (
-                                            <p className="text-sm text-slate-500 mb-6">选择一张图片查看详细信息</p>
+                                            <p className="text-sm text-slate-500 mb-6">{t('imageTools.infoHint')}</p>
                                         )}
                                     </>
                                 )}
@@ -759,20 +760,20 @@ function ImageTools() {
                                 {activeTab !== 'info' && (
                                     <>
                                         <div className="mb-4">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">输出目录</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('imageTools.outputDir')}</label>
                                             <div className="flex gap-2">
                                                 <input
                                                     type="text"
                                                     value={outputPath}
                                                     onChange={(e) => setOutputPath(e.target.value)}
-                                                    placeholder="可选，留空则使用源文件目录下的 output 子目录"
+                                                    placeholder={t('imageTools.outputPlaceholder')}
                                                     className="flex-1 p-2 border border-slate-300 rounded-lg"
                                                 />
                                                 <button
                                                     onClick={selectOutputDir}
                                                     className="px-4 py-2 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200"
                                                 >
-                                                    选择目录
+                                                    {t('imageTools.selectDir')}
                                                 </button>
                                             </div>
                                         </div>
@@ -788,10 +789,10 @@ function ImageTools() {
                                             {isProcessing ? (
                                                 <span className="flex items-center justify-center gap-2">
                                                     <Spinner className="animate-spin" size={20} />
-                                                    处理中...
+                                                    {t('common.processing')}
                                                 </span>
                                             ) : (
-                                                '开始处理'
+                                                t('common.start')
                                             )}
                                         </button>
                                     </>
@@ -809,10 +810,10 @@ function ImageTools() {
                                         {isProcessing ? (
                                             <span className="flex items-center justify-center gap-2">
                                                 <Spinner className="animate-spin" size={20} />
-                                                获取中...
+                                                {t('imageTools.fetching')}
                                             </span>
                                         ) : (
-                                            '获取信息'
+                                            t('imageTools.getInfo')
                                         )}
                                     </button>
                                 )}
