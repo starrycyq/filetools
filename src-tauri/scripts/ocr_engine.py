@@ -74,10 +74,10 @@ def cmd_pdf(ocr, input_path: str, output_path: str, lang: str, dpi: int):
         # 渲染为图片
         pix = page.get_pixmap(dpi=dpi)
         
-        # 保存临时图片
-        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-            pix.save(tmp.name)
-            tmp_path = tmp.name
+        # 保存临时图片（不用 NamedTemporaryFile，Windows 上会锁定文件）
+        tmp_fd, tmp_path = tempfile.mkstemp(suffix=".png")
+        os.close(tmp_fd)
+        pix.save(tmp_path)
         
         try:
             texts = ocr_image(ocr, tmp_path)
@@ -89,12 +89,13 @@ def cmd_pdf(ocr, input_path: str, output_path: str, lang: str, dpi: int):
         finally:
             os.unlink(tmp_path)
     
+    page_count = len(doc)
     doc.close()
     
     with open(output_path, "w", encoding="utf-8") as f:
         f.write("\n".join(all_text))
     
-    print(f"成功: PDF OCR 完成，共 {len(doc)} 页", file=sys.stderr)
+    print(f"成功: PDF OCR 完成，共 {page_count} 页", file=sys.stderr)
     print(f"输出文件: {output_path}", file=sys.stderr)
 
 

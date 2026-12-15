@@ -360,7 +360,8 @@ if ((Test-Path (Join-Path $whisperModelsDir "model.bin")) -and -not $Force) {
     Write-Host "  下载 Whisper base 模型 (~145MB)..." -ForegroundColor Yellow
     New-Item -ItemType Directory -Path $whisperModelsDir -Force | Out-Null
     $modelUrl = "https://huggingface.co/Systran/faster-whisper-base/resolve/main"
-    $modelFiles = @("config.json", "model.bin", "preprocessor_config.json", "tokenizer.json", "vocabulary.json")
+    $modelFiles = @("config.json", "model.bin", "tokenizer.json", "vocabulary.txt")
+    $optionalFiles = @("preprocessor_config.json")
     $modelOk = 0
     foreach ($file in $modelFiles) {
         $outFile = Join-Path $whisperModelsDir $file
@@ -371,6 +372,16 @@ if ((Test-Path (Join-Path $whisperModelsDir "model.bin")) -and -not $Force) {
             Write-Host "    ✓ $file" -ForegroundColor Green
         } catch {
             Write-Host "    ✗ $file 下载失败: $_" -ForegroundColor Red
+        }
+    }
+    foreach ($file in $optionalFiles) {
+        $outFile = Join-Path $whisperModelsDir $file
+        Write-Host "    下载 $file (可选)..." -ForegroundColor DarkGray
+        try {
+            Invoke-WebRequest -Uri "$modelUrl/$file" -OutFile $outFile -UseBasicParsing
+            Write-Host "    ✓ $file" -ForegroundColor Green
+        } catch {
+            Write-Host "    - $file 不存在，跳过" -ForegroundColor DarkGray
         }
     }
     if ($modelOk -eq $modelFiles.Count) {
