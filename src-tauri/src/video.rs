@@ -93,9 +93,7 @@ pub fn extract_audio(input_path: String, output_path: String) -> Result<String, 
         &input_path,
         "-vn",
         "-acodec",
-        "libmp3lame",
-        "-q:a",
-        "2",
+        "copy",
         &output_path,
     ];
 
