@@ -73,6 +73,13 @@ pub fn run(args: Vec<String>) {
     // Init PATH for bundled tools
     init_cli_path();
 
+    // Init bundled tools dir（OCR/Whisper 等依赖此路径查找脚本）
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(parent) = exe.parent() {
+            app_lib::tools::init_bundled_tools(parent);
+        }
+    }
+
     match raw[0].as_str() {
         "--handshake" | "--identify" | "identify" => cmd_identify(),
         "--help" | "-h" => {
