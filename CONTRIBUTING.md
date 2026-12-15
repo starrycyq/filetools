@@ -13,7 +13,7 @@
 
 ```bash
 # 克隆仓库
-git clone https://github.com/your-username/filetools.git
+git clone https://github.com/starrycyq/filetools.git
 cd filetools
 
 # 安装前端依赖
@@ -26,7 +26,7 @@ npm run dev
 ### 构建外部工具
 
 ```bash
-# 下载捆绑的外部工具（FFmpeg、7-Zip、LibreOffice、Python、Poppler、Calibre、Playwright、RapidOCR、Whisper 等）
+# 下载捆绑的外部工具（FFmpeg、7-Zip、LibreOffice、Python、Poppler、Pandoc、Playwright、RapidOCR、Whisper 等）
 cd tools-bundle
 pwsh download-tools.ps1
 ```
@@ -41,19 +41,19 @@ filetools/
 │   │   ├── lib.rs       # Tauri 应用构建（89 个命令注册）
 │   │   ├── cli.rs       # CLI 命令解析和分发（89 个 CLI 命令）
 │   │   ├── pdf.rs       # PDF 工具（11 个）
-│   │   ├── image.rs     # 图像工具（19 个）
-│   │   ├── file.rs      # 文件工具（19 个）
+│   │   ├── image.rs     # 图像工具（16 个）
+│   │   ├── file.rs      # 文件工具（17 个）
 │   │   ├── video.rs     # 视频工具（9 个，含字幕烧录与蒙版）
-│   │   ├── audio.rs     # 音频工具（7 个）
-│   │   ├── ocr.rs       # OCR 工具（6 个，RapidOCR）
+│   │   ├── audio.rs     # 音频工具（6 个）
+│   │   ├── ocr.rs       # OCR 工具（5 个，RapidOCR）
 │   │   ├── office.rs    # Office 工具（7 个）
 │   │   ├── doc.rs       # 文档工具（4 个）
-│   │   ├── text.rs      # 文本工具（6 个）
+│   │   ├── text.rs      # 文本工具（5 个）
 │   │   ├── webpage.rs   # 网页工具（7 个，含 Playwright HTML→视频）
-│   │   ├── whisper.rs   # 语音识别（3 个，faster-whisper）
-│   │   └── tools.rs     # 外部工具检测和执行（2 个命令）
+│   │   ├── whisper.rs   # 语音识别（1 个，faster-whisper）
+│   │   └── tools.rs     # 外部工具检测和执行（1 个命令）
 │   └── tests/
-│       └── integration_tests.rs  # 集成测试（116 项）
+│       └── integration_tests.rs  # 集成测试（103 项）
 ├── web/                 # React 前端
 │   ├── src/
 │   │   ├── App.tsx      # 根组件

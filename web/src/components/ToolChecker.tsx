@@ -28,7 +28,7 @@ interface ToolStatus {
     rapidocr: boolean
     whisper: boolean
     poppler: boolean
-    calibre: boolean
+    pandoc: boolean
     '7z': boolean
 }
 
@@ -69,9 +69,9 @@ const toolInfo: Record<string, { name: string; description: string; icon: Elemen
         description: '用于PDF转图片',
         icon: FilePdf,
     },
-    calibre: {
-        name: 'Calibre',
-        description: '用于电子书格式转换',
+    pandoc: {
+        name: 'Pandoc',
+        description: '用于电子书格式转换（EPUB 等）',
         icon: BookOpen,
     },
     '7z': {
@@ -116,7 +116,7 @@ export default function ToolChecker({ requiredTools, onToolsReady }: ToolChecker
             rapidocr: 'https://github.com/RapidAI/RapidOCR',
             whisper: 'https://github.com/SYSTRAN/faster-whisper',
             poppler: 'https://github.com/oschwartz10612/poppler-windows/releases',
-            calibre: 'https://calibre-ebook.com/',
+            pandoc: 'https://pandoc.org/',
             '7z': 'https://7-zip.org/download.html',
         }
         const url = urls[toolName] || ''

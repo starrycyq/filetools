@@ -16,14 +16,15 @@
 npm run tauri build
 
 # 2. 用 Inno Setup 编译安装包（含组件选择，用户可选装全量/最小/自定义）
-& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer.iss
+# 路径按实际安装位置调整；CI 中为 C:\Program Files\Inno Setup 7\ISCC.exe
+& "C:\Program Files\Inno Setup 7\ISCC.exe" installer.iss
 
 # 产物位置
-# dist-installer/FileTools_0.1.0_x64_setup.exe（约 794MB，含全部工具）
+# dist-installer/FileTools_<版本>_x64_setup.exe（约 794MB，含全部工具）
 ```
 
 安装类型：
-- **完整安装**（约 3GB 解压后）：全部 100 个工具
+- **完整安装**（约 3GB 解压后）：全部 89 个命令
 - **最小安装**（约 50MB）：核心工具（PDF/图片/文件/文本/解压缩）
 - **自定义**：按组件选择（视频/OCR/语音/Office/网页/电子书）
 
@@ -31,7 +32,7 @@ npm run tauri build
 
 ```bash
 npm run tauri build
-# 产物：src-tauri/target/release/bundle/nsis/FileTools_0.1.0_x64-setup.exe（约 114MB）
+# 产物：src-tauri/target/release/bundle/nsis/FileTools_<版本>_x64-setup.exe（约 114MB）
 ```
 
 ## 代码签名（重要）
@@ -116,3 +117,5 @@ Tauri 2.x 依赖 WebView2 Runtime。当前配置为 `downloadBootstrapper`（安
 ```
 
 这会把 WebView2 Bootstrapper 嵌入安装包（增加约 2MB），实现离线安装。
+
+> AI生成

@@ -20,7 +20,7 @@ fn init_tools() {
             bundled.join("rapidocr"),
             bundled.join("poppler"),
             bundled.join("python"),
-            bundled.join("calibre"),
+            bundled.join("pandoc"),
         ];
         let mut paths: Vec<String> = Vec::new();
         for dir in &tool_dirs {
@@ -931,8 +931,8 @@ fn test_convert_ebook() {
         input.to_string_lossy().to_string(),
         out.to_string_lossy().to_string(),
     );
-    // Calibre 已捆绑，必须成功
-    assert!(result.is_ok(), "convert_ebook 失败（calibre 已捆绑）: {:?}", result.err());
+    // Pandoc 已捆绑，必须成功
+    assert!(result.is_ok(), "convert_ebook 失败（pandoc 已捆绑）: {:?}", result.err());
     println!("  convert_ebook: {}", result.unwrap());
     assert!(out.exists(), "输出文件未创建");
     assert!(std::fs::metadata(&out).unwrap().len() > 0, "输出文件为空");

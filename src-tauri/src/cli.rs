@@ -453,7 +453,7 @@ fn help_pdf_detail(cmd: &str) {
     }
 }
 
-// ========== Image (22) ==========
+// ========== Image (16) ==========
 
 fn image_dispatch(func: &str, p: &Params) {
     match func {
@@ -492,7 +492,7 @@ fn office_dispatch(func: &str, p: &Params) {
     }
 }
 
-// ========== File (18) ==========
+// ========== File (17) ==========
 
 fn file_dispatch(func: &str, p: &Params) {
     match func {
@@ -541,7 +541,7 @@ fn file_dispatch(func: &str, p: &Params) {
     }
 }
 
-// ========== Text (6) ==========
+// ========== Text (5) ==========
 
 fn text_dispatch(func: &str, p: &Params) {
     match func {
@@ -554,7 +554,7 @@ fn text_dispatch(func: &str, p: &Params) {
     }
 }
 
-// ========== Video (7) ==========
+// ========== Video (9) ==========
 
 fn video_dispatch(func: &str, p: &Params) {
     match func {
@@ -582,7 +582,7 @@ fn video_dispatch(func: &str, p: &Params) {
     }
 }
 
-// ========== Audio (7) ==========
+// ========== Audio (6) ==========
 
 fn audio_dispatch(func: &str, p: &Params) {
     match func {
@@ -596,7 +596,7 @@ fn audio_dispatch(func: &str, p: &Params) {
     }
 }
 
-// ========== OCR (6) ==========
+// ========== OCR (5) ==========
 
 fn ocr_dispatch(func: &str, p: &Params) {
     // 兼容 input/output 和 input_path/output_path 两种参数名
@@ -626,7 +626,7 @@ fn doc_dispatch(func: &str, p: &Params) {
     }
 }
 
-// ========== Tools (2) ==========
+// ========== Tools (1) ==========
 
 fn tools_dispatch(func: &str, _p: &Params) {
     match func {
@@ -635,7 +635,7 @@ fn tools_dispatch(func: &str, _p: &Params) {
     }
 }
 
-// ========== Webpage (1) ==========
+// ========== Webpage (7) ==========
 
 fn webpage_dispatch(func: &str, p: &Params) {
     match func {
@@ -688,7 +688,7 @@ fn webpage_dispatch(func: &str, p: &Params) {
     }
 }
 
-// ========== Whisper (3) ==========
+// ========== Whisper (1) ==========
 
 fn whisper_dispatch(func: &str, p: &Params) {
     match func {

@@ -55,6 +55,7 @@ src-tauri/target/release/bundle/
 *.log
 *.tmp
 *.bak
+.temp/
 
 # Internal
 REVIEW.md

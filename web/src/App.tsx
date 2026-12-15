@@ -1,7 +1,8 @@
 import { BrowserRouter, Routes, Route, useNavigate, Navigate } from 'react-router-dom'
 import type { ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import {
     FilePdf,
     Image,
@@ -19,7 +20,9 @@ import {
     Question,
     Globe,
     Waveform,
-    Wrench
+    Wrench,
+    Gear,
+    X
 } from '@phosphor-icons/react'
 import PdfTools from './pages/PdfTools'
 import ImageTools from './pages/ImageTools'
@@ -150,7 +153,21 @@ function App() {
 
 function Home() {
     const navigate = useNavigate()
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
+    const [showSettings, setShowSettings] = useState(false)
+
+    const changeLang = (lng: string) => {
+        i18n.changeLanguage(lng)
+    }
+
+    useEffect(() => {
+        if (!showSettings) return
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setShowSettings(false)
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [showSettings])
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
@@ -164,16 +181,80 @@ function Home() {
                                 <p className="text-slate-500">{t('app.slogan')}</p>
                             </div>
                         </div>
-                        <button
-                            onClick={() => navigate('/help')}
-                            className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-600 text-sm font-medium transition-colors"
-                        >
-                            <Question size={18} />
-                            {t('home.helpBtn')}
-                        </button>
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={() => setShowSettings(true)}
+                                className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-600 text-sm font-medium transition-colors"
+                                title={t('settings.title')}
+                            >
+                                <Gear size={18} />
+                                {t('settings.title')}
+                            </button>
+                            <button
+                                onClick={() => navigate('/help')}
+                                className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-600 text-sm font-medium transition-colors"
+                            >
+                                <Question size={18} />
+                                {t('home.helpBtn')}
+                            </button>
+                        </div>
                     </div>
                 </div>
             </header>
+
+            <AnimatePresence>
+                {showSettings && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+                        onClick={() => setShowSettings(false)}
+                    >
+                        <motion.div
+                            initial={{ scale: 0.95, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.95, opacity: 0 }}
+                            onClick={(e) => e.stopPropagation()}
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label={t('settings.title')}
+                            className="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6"
+                        >
+                            <div className="flex items-center justify-between mb-4">
+                                <h3 className="text-lg font-bold text-slate-800">{t('settings.title')}</h3>
+                                <button
+                                    onClick={() => setShowSettings(false)}
+                                    aria-label={t('settings.close')}
+                                    title={t('settings.close')}
+                                    className="p-1 rounded-lg hover:bg-slate-100 text-slate-500"
+                                >
+                                    <X size={20} />
+                                </button>
+                            </div>
+                            <div>
+                                <p className="text-sm font-medium text-slate-600 mb-2">{t('settings.language')}</p>
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => changeLang('zh')}
+                                        aria-pressed={i18n.language === 'zh'}
+                                        className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${i18n.language === 'zh' ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                                    >
+                                        中文
+                                    </button>
+                                    <button
+                                        onClick={() => changeLang('en')}
+                                        aria-pressed={i18n.language === 'en'}
+                                        className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${i18n.language === 'en' ? 'bg-blue-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                                    >
+                                        English
+                                    </button>
+                                </div>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             <main className="px-6 py-12">
                 <div className="max-w-7xl mx-auto">
@@ -250,7 +331,7 @@ function Home() {
                         className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-600 text-sm font-medium transition-colors"
                     >
                         <Wrench size={16} />
-                        工具状态检测
+                        {t('home.toolsCheck')}
                     </button>
                 </div>
             </footer>
@@ -265,6 +346,8 @@ function ToolCard({ tool, onClick, index }: {
 }) {
     const Icon = tool.icon
     const { t } = useTranslation()
+    const rawFeatures = t(`tools.${tool.id}.features`, { returnObjects: true })
+    const features = Array.isArray(rawFeatures) ? (rawFeatures as string[]) : tool.features
 
     const colorClasses: Record<string, string> = {
         red: 'from-red-500 to-orange-500',
@@ -299,20 +382,20 @@ function ToolCard({ tool, onClick, index }: {
             <p className="text-slate-500 text-sm mb-4">{t(`tools.${tool.id}.desc`, tool.description)}</p>
 
             <div className="flex flex-wrap gap-2 mb-4">
-                {tool.features.slice(0, 4).map((feature, i) => (
+                {features.slice(0, 4).map((feature, i) => (
                     <span key={i} className="px-2 py-1 bg-slate-100 text-slate-600 text-xs rounded">
                         {feature}
                     </span>
                 ))}
-                {tool.features.length > 4 && (
+                {features.length > 4 && (
                     <span className="px-2 py-1 bg-slate-100 text-slate-400 text-xs rounded">
-                        +{tool.features.length - 4}
+                        +{features.length - 4}
                     </span>
                 )}
             </div>
 
             <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-                <span className="text-sm font-medium text-slate-600">立即使用</span>
+                <span className="text-sm font-medium text-slate-600">{t('home.useNow')}</span>
                 <ArrowRight weight="bold" size={18} className="text-slate-400 group-hover:translate-x-1 transition-all" />
             </div>
         </motion.div>

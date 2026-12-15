@@ -1,37 +1,19 @@
 # FileTools Web 前端
 
-> FileTools 文档工具箱的 React 前端界面
+FileTools 桌面应用的 React 前端，由 Tauri 打包。
 
----
-
-## 🚀 快速开始
-
-### 安装依赖
+## 快速开始
 
 ```bash
 cd web
 npm install
+npm run dev      # 开发，访问 http://localhost:5173
+npm run build    # 生产构建，输出到 web/dist/
 ```
 
-### 启动开发服务器
+构建产物 `web/dist/` 由 Tauri 打包进桌面应用。
 
-```bash
-npm run dev
-```
-
-访问 http://localhost:5173
-
-### 生产构建
-
-```bash
-npm run build
-```
-
-构建产物输出到 `web/dist/`，由 Tauri 打包为桌面应用。
-
----
-
-## 📁 项目结构
+## 项目结构
 
 ```
 web/
@@ -50,19 +32,18 @@ web/
 │   │   ├── ImageTools.tsx
 │   │   ├── FileTools.tsx
 │   │   ├── OfficeTools.tsx
-│   │   ├── WordFormatTools.tsx
 │   │   ├── TextTools.tsx
 │   │   ├── VideoTools.tsx
 │   │   ├── AudioTools.tsx
-│   │   ├── DocTools.tsx
 │   │   ├── OCRTools.tsx
 │   │   ├── WebpageTools.tsx
-│   │   ├── ConvertTools.tsx
 │   │   ├── ArchiveTools.tsx
+│   │   ├── ToolsCheck.tsx
 │   │   └── HelpDocs.tsx
 │   ├── i18n/                # 国际化
 │   │   ├── index.ts
-│   │   └── zh.json
+│   │   ├── zh.json
+│   │   └── en.json
 │   ├── styles/              # 样式
 │   │   ├── design-tokens.css
 │   │   ├── global.css
@@ -80,21 +61,19 @@ web/
 └── postcss.config.js
 ```
 
----
+## 技术栈
 
-## 🛠 技术栈
+- React 18 + TypeScript
+- Vite 6
+- Tailwind CSS 3
+- React Router 7
+- framer-motion
+- i18next（中/英）
+- @phosphor-icons/react
+- @tauri-apps/api
 
-- **React 18** + **TypeScript**
-- **Vite 6** - 构建工具
-- **Tailwind CSS 3** - 样式
-- **React Router 7** - 路由
-- **framer-motion** - 动画
-- **i18next** - 国际化
-- **@phosphor-icons/react** - 图标
-- **@tauri-apps/api** - Tauri 后端通信
+## 许可证
 
----
+MIT，详见仓库根目录 LICENSE。
 
-## 📄 许可证
-
-© 2026 FileTools 文档工具箱
+> AI生成

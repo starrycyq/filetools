@@ -73,7 +73,7 @@ const tutorials: TutorialCard[] = [
     steps: [
       '打开 PDF 工具箱，点击「PDF合并」标签',
       '点击「选择文件」按钮，选择要合并的 PDF 文件（至少2个）',
-      '拖拽文件列表可调整合并顺序',
+      '在文件列表中确认合并顺序',
       '点击「选择输出路径」选择保存位置',
       '点击「开始合并」等待完成',
     ],
@@ -92,7 +92,7 @@ const tutorials: TutorialCard[] = [
       '点击「开始压缩」',
       '压缩后的图片会保存到输出目录',
     ],
-    tips: ['支持 JPG、PNG、WebP 格式', '批量处理可一次选择多张图片', '可调节压缩质量（1-100），质量越高文件越大'],
+    tips: ['支持 JPG、PNG、WebP 格式', '批量处理可一次选择多张图片', '可调节压缩质量（10-100），质量越高文件越大'],
   },
   {
     id: 'file-rename',
@@ -110,34 +110,19 @@ const tutorials: TutorialCard[] = [
     tips: ['{n} 表示序号，{name} 表示原文件名', '起始编号默认为1', '原文件不会被修改，新文件保存到输出目录'],
   },
   {
-    id: 'office-convert',
-    icon: FileDoc,
-    title: 'Office 格式转换',
-    category: 'Office 与 Word 排版',
-    description: '将 Word/Excel/PPT 转换为 PDF',
-    steps: [
-      '确保已安装 LibreOffice（如未安装会提示）',
-      '打开 Office 与 Word 排版',
-      '选择要转换的文件',
-      '选择输出目录',
-      '点击转换按钮，等待完成',
-    ],
-    tips: ['需要安装 LibreOffice（免费）', '支持 .docx, .xlsx, .pptx 等格式', '转换质量取决于 LibreOffice'],
-  },
-  {
     id: 'word-format',
     icon: TextAlignLeft,
-    title: 'Word 一键排版',
+    title: 'Word 排版',
     category: 'Office 与 Word 排版',
     description: '快速统一 Word 文档格式',
     steps: [
-      '确保已安装 Python 和 python-docx 库',
+      '使用内置 Python 环境（无需额外安装）',
       '打开 Office 与 Word 排版页面，点击「Word排版」标签',
       '选择要排版的 Word 文件',
       '设置字体、字号、行距、缩进等参数',
       '点击「开始处理」',
     ],
-    tips: ['需要 Python 环境和 python-docx 库', '建议先备份原文档', '支持 .docx 格式'],
+    tips: ['使用内置 Python 环境', '建议先备份原文档', '支持 .docx 格式'],
   },
   {
     id: 'text-encoding',
@@ -154,35 +139,94 @@ const tutorials: TutorialCard[] = [
     ],
     tips: ['支持 UTF-8、GBK、Big5、Shift-JIS 等编码', '如果不确定源编码，可以先尝试 UTF-8', '转换前建议预览确认编码正确'],
   },
-  {
-    id: 'video-compress',
-    icon: VideoCamera,
-    title: '视频压缩',
-    category: '视频工具箱',
-    description: '压缩视频文件大小',
-    steps: [
-      '确保已安装 FFmpeg',
-      '打开视频工具箱，点击「视频压缩」标签',
-      '选择要压缩的视频文件',
-      '选择压缩质量（高/中/低）',
-      '选择输出路径，点击「开始压缩」',
-    ],
-    tips: ['需要安装 FFmpeg', '高质量压缩画质更好但文件更大', '压缩时间取决于视频长度和电脑性能'],
-  },
-  {
-    id: 'markdown-convert',
-    icon: FileText,
-    title: 'Markdown 转 HTML',
-    category: '文本与文档工具',
-    description: '将 Markdown 文件转换为 HTML 网页',
-    steps: [
-      '打开文本与文档工具，点击「Markdown转HTML」标签',
-      '选择 Markdown 文件（.md）',
-      '选择输出 HTML 文件的保存位置',
-      '点击「开始转换」',
-    ],
-    tips: ['支持标准 Markdown 语法', '转换后的 HTML 可直接在浏览器打开', '代码块、表格等都能正确转换'],
-  },
+  // ===== PDF 工具箱 =====
+  { id: 'pdf-split', icon: FilePdf, title: 'PDF 拆分', category: 'PDF 工具箱', description: '将 PDF 拆分为单页文件', steps: ['打开 PDF 工具箱，点击「PDF拆分」', '选择要拆分的 PDF', '选择输出目录', '点击开始，每页生成一个独立 PDF'], tips: ['页数较多的 PDF 会产生多个文件', '输出文件按页码命名'] },
+  { id: 'pdf-compress', icon: FilePdf, title: 'PDF 压缩', category: 'PDF 工具箱', description: '减小 PDF 文件体积', steps: ['选择 PDF 文件', '选择输出路径', '点击开始压缩'], tips: ['压缩会重新编码图片，可能略微影响清晰度', '扫描件压缩效果通常更明显'] },
+  { id: 'pdf-rotate', icon: FilePdf, title: 'PDF 旋转', category: 'PDF 工具箱', description: '旋转 PDF 页面方向', steps: ['选择 PDF 文件', '选择旋转角度（90/180/270）', '选择输出路径，点击开始'], tips: ['适用于横向扫描或方向错误的文档'] },
+  { id: 'pdf-delete', icon: FilePdf, title: '删除 PDF 页面', category: 'PDF 工具箱', description: '删除指定页码', steps: ['选择 PDF 文件', '填写要删除的页码（逗号分隔，如 2,4,6）', '选择输出路径，点击开始'], tips: ['页码从 1 开始', '删除后剩余页面顺序保持不变'] },
+  { id: 'pdf-images', icon: FilePdf, title: '图片转 PDF', category: 'PDF 工具箱', description: '把多张图片合成一个 PDF', steps: ['选择图片文件（可多选，按选择顺序合成）', '选择输出 PDF 路径，点击开始'], tips: ['合成顺序即文件列表顺序', '支持 JPG、PNG 等常见格式'] },
+  { id: 'pdf-watermark', icon: FilePdf, title: 'PDF 水印', category: 'PDF 工具箱', description: '给 PDF 添加文字水印', steps: ['选择 PDF 文件', '输入水印文字', '选择输出路径，点击开始'], tips: ['水印会平铺到每一页'] },
+  { id: 'pdf-encrypt', icon: FilePdf, title: 'PDF 加密', category: 'PDF 工具箱', description: '给 PDF 设置打开密码', steps: ['选择 PDF 文件', '输入密码', '选择输出路径，点击开始'], tips: ['请妥善保管密码，丢失后无法恢复'] },
+  { id: 'pdf-to-images', icon: FilePdf, title: 'PDF 转图片', category: 'PDF 工具箱', description: '把 PDF 每页导出为图片', steps: ['选择 PDF 文件', '选择输出目录和图片格式', '点击开始'], tips: ['使用内置 Poppler', '页数多时生成的图片较多'] },
+  { id: 'pdf-extract-text', icon: FilePdf, title: 'PDF 提取文字', category: 'PDF 工具箱', description: '提取 PDF 中的文本', steps: ['选择 PDF 文件', '选择输出 txt 路径', '点击开始'], tips: ['仅对含文字层的 PDF 有效', '扫描件需先用 OCR 工具识别'] },
+  { id: 'pdf-merge-pages', icon: FilePdf, title: 'PDF 页面合并', category: 'PDF 工具箱', description: '按页范围提取或合并页面', steps: ['选择 PDF 文件', '填写页范围（如 1-3,5,7-9）', '选择输出路径，点击开始'], tips: ['范围用逗号分隔，区间用短横线'] },
+  // ===== 图片工具箱 =====
+  { id: 'image-convert', icon: Image, title: '图片格式转换', category: '图片工具箱', description: '在 JPG/PNG/WebP/BMP/GIF 之间转换', steps: ['选择图片（可批量）', '选择目标格式', '选择输出目录，点击开始'], tips: ['PNG 转 JPG 会丢失透明通道'] },
+  { id: 'image-resize', icon: Image, title: '调整尺寸', category: '图片工具箱', description: '设置宽高像素，或按百分比缩放', steps: ['选择图片', '在「调整尺寸」页签填写宽度和高度，或在「按比例」页签填写百分比', '选择输出目录，点击开始'], tips: ['「调整尺寸」和「按比例」是两个独立页签'] },
+  { id: 'image-crop', icon: Image, title: '图片裁剪', category: '图片工具箱', description: '按区域裁剪图片', steps: ['选择图片', '填写起始坐标和宽高', '选择输出目录，点击开始'], tips: ['坐标从左上角开始'] },
+  { id: 'image-rotate', icon: Image, title: '图片旋转', category: '图片工具箱', description: '旋转图片角度', steps: ['选择图片', '填写旋转角度', '选择输出目录，点击开始'], tips: ['任意角度旋转后可能留下透明边缘（PNG）'] },
+  { id: 'image-gray', icon: Image, title: '灰度化', category: '图片工具箱', description: '把彩色图片转为灰度', steps: ['选择图片', '选择输出目录，点击开始'], tips: ['灰度图体积通常更小'] },
+  { id: 'image-flip', icon: Image, title: '翻转', category: '图片工具箱', description: '水平或垂直翻转图片', steps: ['选择图片', '选择翻转方向（水平/垂直）', '选择输出目录，点击开始'], tips: [] },
+  { id: 'image-brightness', icon: Image, title: '调整亮度', category: '图片工具箱', description: '整体调亮或调暗', steps: ['选择图片', '拖动滑块设置亮度（-100 ~ 100）', '选择输出目录，点击开始'], tips: ['负值变暗，正值变亮'] },
+  { id: 'image-contrast', icon: Image, title: '调整对比度', category: '图片工具箱', description: '增强或降低对比度', steps: ['选择图片', '拖动滑块设置对比度（0.5 ~ 2.0，1.0 为原图）', '选择输出目录，点击开始'], tips: [] },
+  { id: 'image-border', icon: Image, title: '添加边框', category: '图片工具箱', description: '给图片加纯色边框', steps: ['选择图片', '填写边框宽度和颜色', '选择输出目录，点击开始'], tips: ['颜色支持 black/white 或十六进制'] },
+  { id: 'image-blur', icon: Image, title: '模糊', category: '图片工具箱', description: '高斯模糊处理', steps: ['选择图片', '填写模糊强度（sigma）', '选择输出目录，点击开始'], tips: ['常用于打码或背景虚化'] },
+  { id: 'image-sharpen', icon: Image, title: '锐化', category: '图片工具箱', description: '增强图片边缘清晰度', steps: ['选择图片', '填写锐化参数和强度', '选择输出目录，点击开始'], tips: ['过度锐化会产生噪点'] },
+  { id: 'image-concat', icon: Image, title: '图片拼接', category: '图片工具箱', description: '多图拼成一张（横/竖）', steps: ['选择多张图片', '选择拼接方向', '选择输出目录，点击开始'], tips: ['拼接时按等高或等宽对齐'] },
+  { id: 'image-wm', icon: Image, title: '图片水印', category: '图片工具箱', description: '叠加图片水印', steps: ['选择图片和目标水印图', '设置透明度和位置', '选择输出目录，点击开始'], tips: ['水印图建议带透明背景（PNG）'] },
+  { id: 'image-text-wm', icon: Image, title: '文字水印', category: '图片工具箱', description: '在图片上叠加文字', steps: ['选择图片', '输入水印文字，设置字号/颜色/位置', '选择输出目录，点击开始'], tips: [] },
+  { id: 'image-info', icon: Image, title: '图片信息', category: '图片工具箱', description: '查看图片尺寸、格式等信息', steps: ['选择图片', '查看返回的宽高、格式、大小'], tips: [] },
+  // ===== 文件与文件夹管理 =====
+  { id: 'file-hash', icon: Files, title: '文件哈希', category: '文件与文件夹管理', description: '计算 MD5/SHA256 校验值', steps: ['选择文件', '选择算法（md5/sha256）', '点击计算'], tips: ['大文件采用流式读取，不占内存'] },
+  { id: 'file-duplicates', icon: Files, title: '查找重复文件', category: '文件与文件夹管理', description: '按大小+哈希找出重复文件', steps: ['选择一个文件夹', '点击扫描', '查看重复文件分组'], tips: ['先比大小再比哈希，速度快'] },
+  { id: 'file-organize', icon: Files, title: '文件分类', category: '文件与文件夹管理', description: '按扩展名归类到不同文件夹', steps: ['选择一个文件夹', '点击开始，结果输出到原目录下的 _organized 子文件夹'], tips: ['按扩展名把图片、文档、视频等分到不同子目录'] },
+  { id: 'file-list', icon: Files, title: '文件列表', category: '文件与文件夹管理', description: '列出目录下的所有文件', steps: ['选择文件夹', '查看文件列表'], tips: [] },
+  { id: 'file-search', icon: Files, title: '文件搜索', category: '文件与文件夹管理', description: '按文件名通配符搜索', steps: ['选择文件夹', '输入模式（如 *.pdf）', '点击搜索'], tips: ['支持 * 和 ? 通配符'] },
+  { id: 'file-content-search', icon: Files, title: '内容搜索', category: '文件与文件夹管理', description: '在文本文件中搜索内容', steps: ['选择文件夹', '输入关键词', '查看匹配文件'], tips: ['只搜索文本类文件'] },
+  { id: 'file-folder-size', icon: Files, title: '文件夹大小', category: '文件与文件夹管理', description: '统计文件夹占用空间', steps: ['选择文件夹', '查看总大小和文件数'], tips: ['递归统计所有子目录'] },
+  { id: 'file-compare', icon: Files, title: '文件夹对比', category: '文件与文件夹管理', description: '对比两个文件夹差异', steps: ['选择文件夹 A 和 B', '查看差异列表'], tips: ['显示各自独有的文件'] },
+  { id: 'file-sync', icon: Files, title: '文件夹同步', category: '文件与文件夹管理', description: '把源目录同步到目标目录', steps: ['选择源目录和目标目录', '选择模式（单向复制/镜像同步）', '点击开始'], tips: ['镜像同步会删除目标端多余文件，请谨慎', '单向复制只更新较新的文件'] },
+  { id: 'file-compress', icon: FileZip, title: '压缩文件', category: '压缩与解压', description: '压缩为 7z/ZIP/TAR/GZip', steps: ['选择文件或文件夹', '选择格式', '选择输出路径，点击开始'], tips: ['使用内置 7-Zip'] },
+  { id: 'file-extract', icon: FileZip, title: '解压文件', category: '压缩与解压', description: '解压常见格式压缩包', steps: ['选择压缩包', '选择输出目录', '点击开始'], tips: ['支持 7z/ZIP/RAR/TAR/GZip'] },
+  { id: 'file-archive-test', icon: FileZip, title: '压缩包校验', category: '压缩与解压', description: '检查压缩包是否完整', steps: ['选择压缩包', '点击校验', '查看结果'], tips: [] },
+  { id: 'file-batch-zip', icon: FileZip, title: '批量 ZIP 打包', category: '压缩与解压', description: '把多个文件打包成一个 ZIP', steps: ['选择多个文件', '选择输出 ZIP 路径', '点击开始'], tips: [] },
+  { id: 'file-list-archive', icon: FileZip, title: '压缩包条目', category: '压缩与解压', description: '查看压缩包内的文件列表', steps: ['选择压缩包', '查看条目列表'], tips: ['不实际解压即可预览内容'] },
+  // ===== Office =====
+  { id: 'office-word', icon: FileDoc, title: 'Word 转 PDF', category: 'Office 与 Word 排版', description: '把 Word 文档转为 PDF', steps: ['选择 .docx 文件', '选择输出 PDF 路径', '点击转换'], tips: ['使用内置 LibreOffice'] },
+  { id: 'office-excel', icon: FileDoc, title: 'Excel 转 PDF', category: 'Office 与 Word 排版', description: '把 Excel 表格转为 PDF', steps: ['选择 .xlsx 文件', '选择输出路径', '点击转换'], tips: ['宽表可能分页，可在 Excel 中先设置打印区域'] },
+  { id: 'office-ppt', icon: FileDoc, title: 'PPT 转 PDF', category: 'Office 与 Word 排版', description: '把 PPT 演示文稿转为 PDF', steps: ['选择 .pptx 文件', '选择输出路径', '点击转换'], tips: ['动画效果不会保留'] },
+  { id: 'office-pdf-txt', icon: FileDoc, title: 'PDF 转文本', category: 'Office 与 Word 排版', description: '提取 PDF 文字为纯文本', steps: ['选择 PDF', '选择输出 txt 路径', '点击开始'], tips: ['扫描件需用 OCR'] },
+  { id: 'office-pdf-excel', icon: FileDoc, title: 'PDF 转 Excel', category: 'Office 与 Word 排版', description: '将 PDF 中的表格转为 Excel', steps: ['选择 PDF', '选择输出 xlsx 路径', '点击开始'], tips: ['适合结构规整的表格类 PDF'] },
+  { id: 'office-img-excel', icon: FileDoc, title: '图片转 Excel', category: 'Office 与 Word 排版', description: 'OCR 识别图片表格并转 Excel', steps: ['选择图片', '选择输出路径', '点击开始'], tips: ['依赖 OCR，识别质量取决于图片清晰度'] },
+  // ===== 文本与文档 =====
+  { id: 'text-csv', icon: Textbox, title: 'CSV 解析', category: '文本与文档工具', description: '解析 CSV 文件内容', steps: ['选择 CSV 文件', '可指定分隔符（默认逗号）', '查看解析结果'], tips: [] },
+  { id: 'text-replace', icon: Textbox, title: '批量查找替换', category: '文本与文档工具', description: '在文本中批量替换内容', steps: ['选择文件', '填写查找内容和替换内容', '选择输出路径，点击开始'], tips: [] },
+  { id: 'text-dedup', icon: Textbox, title: '文本去重', category: '文本与文档工具', description: '删除重复行', steps: ['选择文件', '选择输出路径，点击开始'], tips: ['按行去重，保留首次出现'] },
+  { id: 'text-count', icon: Textbox, title: '字数统计', category: '文本与文档工具', description: '统计字符、词数、行数', steps: ['选择文件', '查看统计结果'], tips: ['中文按字符统计'] },
+  { id: 'text-md-html', icon: FileText, title: 'Markdown 转 HTML', category: '文本与文档工具', description: '将 Markdown 转为网页', steps: ['选择 .md 文件', '选择输出 .html 路径', '点击转换'], tips: ['生成的 HTML 可直接在浏览器打开'] },
+  { id: 'text-html-md', icon: FileText, title: 'HTML 转 Markdown', category: '文本与文档工具', description: '将网页转为 Markdown', steps: ['选择 .html 文件', '选择输出 .md 路径', '点击转换'], tips: [] },
+  { id: 'text-ebook', icon: FileText, title: '电子书转换', category: '文本与文档工具', description: '在 EPUB 等电子书格式间转换', steps: ['选择电子书文件', '选择输出路径', '点击转换'], tips: ['使用内置 Pandoc'] },
+  { id: 'text-merge-doc', icon: FileText, title: '文档合并', category: '文本与文档工具', description: '合并多个文档', steps: ['选择多个文件', '选择输出路径', '点击开始'], tips: ['按列表顺序合并'] },
+  // ===== 视频 =====
+  { id: 'video-compress', icon: VideoCamera, title: '视频压缩', category: '视频工具箱', description: '压缩视频文件大小', steps: ['选择视频文件', '选择压缩质量（高/中/低）', '选择输出路径，点击开始'], tips: ['使用内置 FFmpeg', '压缩时间与视频长度成正比'] },
+  { id: 'video-convert', icon: VideoCamera, title: '视频格式转换', category: '视频工具箱', description: '在 MP4/AVI/MKV 等格式间转换', steps: ['选择视频', '选择输出格式', '选择输出路径，点击开始'], tips: ['格式由输出扩展名决定'] },
+  { id: 'video-gif', icon: VideoCamera, title: '视频转 GIF', category: '视频工具箱', description: '截取视频片段生成 GIF', steps: ['选择视频', '设置帧率和宽度', '选择输出路径，点击开始'], tips: ['GIF 文件通常较大，建议控制时长和宽度'] },
+  { id: 'video-trim', icon: VideoCamera, title: '截取片段', category: '视频工具箱', description: '按起止时间截取视频', steps: ['选择视频', '填写开始和结束时间（如 00:00:02）', '选择输出路径，点击开始'], tips: [] },
+  { id: 'video-extract-audio', icon: VideoCamera, title: '提取音频', category: '视频工具箱', description: '从视频中提取音轨', steps: ['选择视频', '选择输出音频路径', '点击开始'], tips: ['默认流复制，不重新编码，速度快'] },
+  { id: 'video-merge', icon: VideoCamera, title: '视频合并', category: '视频工具箱', description: '把多个视频拼接成一个', steps: ['选择多个视频', '选择输出路径', '点击开始'], tips: ['建议拼接参数一致的视频'] },
+  { id: 'video-subtitle', icon: VideoCamera, title: '字幕烧录', category: '视频工具箱', description: '把 SRT 字幕压进视频画面', steps: ['选择视频和 SRT 字幕', '设置字号和底部留白', '选择输出路径，点击开始'], tips: ['烧录后字幕无法关闭'] },
+  { id: 'video-mask', icon: VideoCamera, title: '添加蒙版', category: '视频工具箱', description: '在视频上下加黑边', steps: ['选择视频', '设置上下蒙版高度', '选择输出路径，点击开始'], tips: ['常用于竖屏视频适配横屏'] },
+  { id: 'video-info', icon: VideoCamera, title: '视频信息', category: '视频工具箱', description: '查看分辨率、时长、码率', steps: ['选择视频', '查看信息'], tips: [] },
+  // ===== 音频与语音 =====
+  { id: 'audio-convert', icon: Waveform, title: '音频格式转换', category: '音频与语音工具', description: '在 MP3/WAV/FLAC 等格式间转换', steps: ['选择音频', '选择输出格式和码率', '选择输出路径，点击开始'], tips: [] },
+  { id: 'audio-compress', icon: Waveform, title: '音频压缩', category: '音频与语音工具', description: '降低码率减小体积', steps: ['选择音频', '选择码率', '选择输出路径，点击开始'], tips: ['码率越低体积越小、音质越差'] },
+  { id: 'audio-trim', icon: Waveform, title: '音频裁剪', category: '音频与语音工具', description: '截取音频片段', steps: ['选择音频', '填写开始时间和时长', '选择输出路径，点击开始'], tips: [] },
+  { id: 'audio-merge', icon: Waveform, title: '音频拼接', category: '音频与语音工具', description: '把多段音频合成一段', steps: ['选择多个音频', '选择输出路径', '点击开始'], tips: ['按列表顺序拼接'] },
+  { id: 'audio-speed', icon: Waveform, title: '变速', category: '音频与语音工具', description: '加快或放慢音频', steps: ['选择音频', '填写速度倍率', '选择是否保持音调，点击开始'], tips: ['保持音调可避免变声效果'] },
+  { id: 'audio-info', icon: Waveform, title: '音频信息', category: '音频与语音工具', description: '查看时长、采样率、码率', steps: ['选择音频', '查看信息'], tips: [] },
+  { id: 'audio-stt', icon: Waveform, title: '语音转文字', category: '音频与语音工具', description: '把语音识别为 SRT 字幕', steps: ['选择音频或视频文件', '选择输出 srt 路径，点击开始'], tips: ['使用内置 base 模型，中文识别开箱可用', '识别耗时与音频长度成正比'] },
+  // ===== OCR =====
+  { id: 'ocr-img-text', icon: Scan, title: '图片转文字', category: 'OCR 工具箱', description: '识别图片中的文字', steps: ['选择图片', '选择语言（中/英/中英）', '选择输出 txt 路径，点击开始'], tips: ['内置 RapidOCR，开箱可用'] },
+  { id: 'ocr-img-word', icon: Scan, title: '图片转 Word', category: 'OCR 工具箱', description: '识别图片文字并生成 Word', steps: ['选择图片', '选择语言', '选择输出路径，点击开始'], tips: ['无 LibreOffice 时保存为 txt'] },
+  { id: 'ocr-batch', icon: Scan, title: '批量 OCR', category: 'OCR 工具箱', description: '一次识别多张图片', steps: ['选择多张图片', '选择输出目录和格式', '点击开始'], tips: [] },
+  { id: 'ocr-pdf', icon: Scan, title: 'PDF OCR', category: 'OCR 工具箱', description: '整本识别扫描 PDF', steps: ['选择 PDF', '选择语言和 DPI（默认 300）', '选择输出 txt 路径，点击开始'], tips: ['页数多时耗时较长', 'DPI 越高越清晰但越慢'] },
+  { id: 'ocr-searchable', icon: Scan, title: '图片转可搜索 PDF', category: 'OCR 工具箱', description: '生成带文字层的可搜索 PDF', steps: ['选择图片', '选择语言', '选择输出 PDF 路径，点击开始'], tips: ['生成后可在 PDF 中搜索和复制文字'] },
+  // ===== 网页 =====
+  { id: 'web-text', icon: Globe, title: '文本转网页', category: '网页工具箱', description: '把纯文本排版为美观网页', steps: ['选择文本文件', '填写标题、作者', '选择主题，点击生成'], tips: ['提供 4 种主题'] },
+  { id: 'web-pdf', icon: Globe, title: '网页转 PDF', category: '网页工具箱', description: '把本地网页或 HTML 转为 PDF', steps: ['选择 HTML 文件', '选择输出 PDF 路径', '点击开始'], tips: ['调用系统中已安装的 Chrome 或 Edge 渲染'] },
+  { id: 'web-shot', icon: Globe, title: '网页截图', category: '网页工具箱', description: '把 HTML 渲染为 PNG 图片', steps: ['选择 HTML 文件', '可设置宽高', '选择输出图片路径，点击开始'], tips: [] },
+  { id: 'web-video', icon: Globe, title: 'HTML 转视频', category: '网页工具箱', description: '录制网页动画为视频', steps: ['选择 HTML 文件', '设置时长、宽高', '可加背景音，选择输出路径'], tips: ['使用 Playwright 动态录制'] },
+  { id: 'web-slides', icon: Globe, title: '幻灯片转视频', category: '网页工具箱', description: '把多页 HTML 合成为视频', steps: ['选择多个 HTML 页面', '设置每页时长和尺寸', '选择输出路径，点击开始'], tips: [] },
 ]
 
 const installGuides: InstallCard[] = [
@@ -204,7 +248,7 @@ const installGuides: InstallCard[] = [
   {
     id: 'ffmpeg',
     name: 'FFmpeg',
-    description: '强大的视频处理工具，用于视频压缩和格式转换',
+    description: '视频处理工具，用于视频压缩和格式转换',
     icon: VideoCamera,
     downloadUrl: 'https://ffmpeg.org/download.html',
     steps: [
@@ -247,18 +291,17 @@ const installGuides: InstallCard[] = [
     platforms: ['Windows', 'Linux'],
   },
   {
-    id: 'calibre',
-    name: 'Calibre',
-    description: '电子书管理工具，用于电子书格式转换',
+    id: 'pandoc',
+    name: 'Pandoc',
+    description: '文档格式转换工具，用于电子书格式转换（已内置）',
     icon: BookOpen,
-    downloadUrl: 'https://calibre-ebook.com/',
+    downloadUrl: 'https://pandoc.org/installing.html',
     steps: [
-      '访问 Calibre 官网下载安装包',
-      '运行安装程序，按默认选项安装',
-      '安装完成后重启 FileTools',
-      '在文本与文档工具中测试电子书转换',
+      '应用已内置 Pandoc，开箱即用',
+      '如需在系统命令行使用，可从官网下载安装',
+      '安装后可在文本与文档工具中测试电子书转换',
     ],
-    verifyCommand: 'ebook-convert --version',
+    verifyCommand: 'pandoc --version',
     platforms: ['Windows', 'macOS', 'Linux'],
   },
   {
@@ -312,7 +355,7 @@ const faqItems: FaqItem[] = [
   {
     id: 'faq-1',
     question: '文件会上传到服务器吗？',
-    answer: '不会。FileTools 是 100% 本地处理的桌面应用，所有文件操作都在您的电脑上完成，文件不会离开您的设备。我们不收集任何用户数据。',
+    answer: '不会。FileTools 在本机处理文件，所有操作在电脑上完成，文件不离开设备，也不收集用户数据。',
   },
   {
     id: 'faq-2',
@@ -322,7 +365,7 @@ const faqItems: FaqItem[] = [
   {
     id: 'faq-3',
     question: '支持哪些文件格式？',
-    answer: 'PDF: 合并、拆分、压缩、旋转、水印、加密\n图片: JPG, PNG, WebP, GIF, BMP\nOffice: DOCX, XLSX, PPTX（需 LibreOffice）\n视频: MP4, AVI, MKV, MOV, WMV, FLV, WEBM（需 FFmpeg）\n音频: MP3, WAV, M4A, FLAC, OGG, AAC, WMA（需 FFmpeg）\n文本: TXT, MD, JSON, HTML, CSV\n电子书: EPUB, MOBI, AZW3（需 Calibre）\nOCR: JPG, PNG, BMP, WEBP, TIFF, GIF（内置 RapidOCR）\n语音识别: 所有音频/视频格式（内置 faster-whisper）',
+    answer: 'PDF: 合并、拆分、压缩、旋转、水印、加密\n图片: JPG, PNG, WebP, GIF, BMP\nOffice: DOCX, XLSX, PPTX（内置 LibreOffice）\n视频: MP4, AVI, MKV, MOV, WMV, FLV, WEBM（内置 FFmpeg）\n音频: MP3, WAV, M4A, FLAC, OGG, AAC, WMA（内置 FFmpeg）\n文本: TXT, MD, JSON, HTML, CSV\n电子书: EPUB 等（内置 Pandoc）\nOCR: JPG, PNG, BMP, WEBP, TIFF, GIF（内置 RapidOCR）\n语音识别: 常见音频/视频格式（内置 faster-whisper）',
   },
   {
     id: 'faq-4',
@@ -342,7 +385,7 @@ const faqItems: FaqItem[] = [
   {
     id: 'faq-7',
     question: '软件是免费的吗？',
-    answer: '是的，FileTools 完全免费且开源。没有任何隐藏费用、广告或功能限制。我们致力于提供一个纯净、高效的工具。',
+    answer: '是的，FileTools 免费且开源，没有付费功能限制或广告。',
   },
   {
     id: 'faq-8',
@@ -654,8 +697,8 @@ export default function HelpDocs() {
                   <ShieldCheck size={24} className="text-white" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-slate-800">您的隐私，我们守护</h3>
-                  <p className="text-sm text-slate-500">FileTools 的隐私保护承诺</p>
+                  <h3 className="text-lg font-bold text-slate-800">隐私与数据处理</h3>
+                  <p className="text-sm text-slate-500">FileTools 的数据处理方式</p>
                 </div>
               </div>
 
@@ -664,7 +707,7 @@ export default function HelpDocs() {
                   <CheckCircle size={20} className="text-green-500 flex-shrink-0 mt-0.5" />
                   <div>
                     <h4 className="font-semibold text-green-800">100% 本地处理</h4>
-                    <p className="text-sm text-green-700">所有文件操作都在您的电脑上完成，文件永远不会离开您的设备。</p>
+                    <p className="text-sm text-green-700">所有文件操作在本机完成，文件不离开设备。</p>
                   </div>
                 </div>
 
@@ -672,7 +715,7 @@ export default function HelpDocs() {
                   <CheckCircle size={20} className="text-green-500 flex-shrink-0 mt-0.5" />
                   <div>
                     <h4 className="font-semibold text-green-800">无数据收集</h4>
-                    <p className="text-sm text-green-700">我们不收集任何使用数据、文件信息或个人资料。</p>
+                    <p className="text-sm text-green-700">不收集使用数据、文件信息或个人资料。</p>
                   </div>
                 </div>
 
@@ -680,7 +723,7 @@ export default function HelpDocs() {
                   <CheckCircle size={20} className="text-green-500 flex-shrink-0 mt-0.5" />
                   <div>
                     <h4 className="font-semibold text-green-800">无网络请求</h4>
-                    <p className="text-sm text-green-700">除了检查外部工具更新外，应用不会进行任何网络请求。</p>
+                    <p className="text-sm text-green-700">除检查外部工具状态外，应用不主动发起网络请求。</p>
                   </div>
                 </div>
 
@@ -688,7 +731,7 @@ export default function HelpDocs() {
                   <CheckCircle size={20} className="text-green-500 flex-shrink-0 mt-0.5" />
                   <div>
                     <h4 className="font-semibold text-green-800">开源透明</h4>
-                    <p className="text-sm text-green-700">源代码完全公开，任何人都可以审查代码确认安全性。</p>
+                    <p className="text-sm text-green-700">源代码公开，可自行审查。</p>
                   </div>
                 </div>
 
@@ -696,7 +739,7 @@ export default function HelpDocs() {
                   <WarningCircle size={20} className="text-amber-500 flex-shrink-0 mt-0.5" />
                   <div>
                     <h4 className="font-semibold text-amber-800">关于外部工具</h4>
-                    <p className="text-sm text-amber-700">部分功能依赖外部工具（如 LibreOffice、FFmpeg），这些工具的行为不受我们控制。请从官方渠道下载。</p>
+                    <p className="text-sm text-amber-700">部分功能依赖外部工具（如 LibreOffice、FFmpeg），这些工具的行为不受本应用控制，请从官方渠道获取。</p>
                   </div>
                 </div>
               </div>
@@ -713,10 +756,8 @@ export default function HelpDocs() {
                 技术原理
               </h3>
               <p className="text-sm text-slate-600 leading-relaxed">
-                FileTools 使用 Tauri 框架构建，这是一个基于 Rust 的桌面应用框架。
-                所有文件处理逻辑都用 Rust 编写，编译为本地机器码执行，不依赖任何远程服务。
-                前端界面使用 React 渲染，但所有的文件操作都通过 Tauri 的 IPC 机制
-                直接调用本地 Rust 代码，确保数据处理完全在本地完成。
+                应用基于 Tauri 框架构建。文件处理逻辑用 Rust 编写并编译为本地机器码，界面用 React 渲染。
+                所有文件操作通过 Tauri IPC 调用本地代码，不经过远程服务。
               </p>
             </motion.div>
           </div>

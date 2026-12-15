@@ -32,7 +32,7 @@ interface ToolStatus {
     rapidocr: boolean
     whisper: boolean
     poppler: boolean
-    calibre: boolean
+    pandoc: boolean
     '7z': boolean
 }
 
@@ -41,7 +41,7 @@ const toolMeta: Record<string, { name: string; description: string; icon: Elemen
     libreoffice: { name: 'LibreOffice', description: 'Office 文档转换（Word/Excel/PPT 转 PDF）', icon: FileDoc, category: 'office' },
     ffmpeg: { name: 'FFmpeg', description: '视频/音频处理（压缩、格式转换、转 GIF、提取音频）', icon: VideoCamera, category: 'media' },
     poppler: { name: 'Poppler', description: 'PDF 转图片、PDF 文字提取', icon: FilePdf, category: 'office' },
-    calibre: { name: 'Calibre', description: '电子书格式转换（EPUB/MOBI/AZW3）', icon: BookOpen, category: 'office' },
+    pandoc: { name: 'Pandoc', description: '电子书格式转换（EPUB 等）', icon: BookOpen, category: 'office' },
     python: { name: 'Python', description: 'Word 排版、RapidOCR、Whisper 依赖', icon: Terminal, category: 'lang' },
     rapidocr: { name: 'RapidOCR', description: '图片文字识别（OCR），基于 ONNX 运行时', icon: Scan, category: 'ocr' },
     whisper: { name: 'Whisper', description: '语音识别（音频/视频转字幕），faster-whisper', icon: Waveform, category: 'ocr' },
@@ -88,7 +88,7 @@ export default function ToolsCheck() {
             rapidocr: 'https://github.com/RapidAI/RapidOCR',
             whisper: 'https://github.com/SYSTRAN/faster-whisper',
             poppler: 'https://github.com/oschwartz10612/poppler-windows/releases',
-            calibre: 'https://calibre-ebook.com/',
+            pandoc: 'https://pandoc.org/',
             '7z': 'https://7-zip.org/download.html',
         }
         const url = urls[toolName] || ''
@@ -193,8 +193,7 @@ export default function ToolsCheck() {
                                 >
                                     <Package size={20} className="text-blue-500 flex-shrink-0 mt-0.5" />
                                     <div className="text-sm text-blue-700">
-                                        <b>内置工具模式已启用</b> —— FFmpeg、Poppler、Python、RapidOCR、Whisper、7-Zip 等工具已随应用打包，无需用户手动安装。
-                                        仅 LibreOffice 和 Calibre 因体积较大需单独安装。
+                                        <b>内置工具模式已启用</b> —— FFmpeg、LibreOffice、Poppler、Pandoc、Python、RapidOCR、Whisper、7-Zip、Playwright 等外部工具已随应用打包，无需手动安装。
                                     </div>
                                 </motion.div>
                             )}
@@ -273,7 +272,7 @@ export default function ToolsCheck() {
                                 </h3>
                                 <div className="text-sm text-slate-600 space-y-1">
                                     <p>• <b>内置工具</b>：随应用打包，无需用户干预，启动即可使用。</p>
-                                    <p>• <b>外部工具</b>：LibreOffice、Calibre 需用户自行安装后加入系统 PATH。</p>
+                                    <p>• <b>外部工具</b>：从源码构建时需自行安装并加入系统 PATH；安装包版本已内置全部外部工具。</p>
                                     <p>• <b>RapidOCR / Whisper</b>：依赖 Python 环境，内置脚本和模型，无需额外配置。</p>
                                     <p>• 检测依据：调用命令行验证（如 <code className="bg-slate-200 px-1 rounded">soffice --version</code>），失败即视为未安装。</p>
                                 </div>

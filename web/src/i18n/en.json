@@ -1,0 +1,63 @@
+{
+  "app": {
+    "name": "FileTools",
+    "slogan": "Local processing, files never uploaded | 89 tools",
+    "subtitle": "Files are processed on this device and never uploaded"
+  },
+  "nav": {
+    "home": "Back to Home",
+    "help": "Help",
+    "back": "Back"
+  },
+  "home": {
+    "title": "Choose a Tool",
+    "subtitle": "Files are processed on this device and never uploaded",
+    "helpBtn": "Help",
+    "featureTitle": "Feature Overview",
+    "feature1": "Office & Word layout (Word to PDF, PDF to text, Word formatting)",
+    "feature2": "Video toolbox (compress, convert, GIF, trim, subtitles)",
+    "feature3": "Text & document tools (CSV, batch replace, encoding, ebook conversion)",
+    "feature4": "Audio & speech tools (convert, speed change, speech-to-SRT)",
+    "badge1": "100% local",
+    "badge2": "No upload",
+    "badge3": "No ads",
+    "badge4": "89 tools",
+    "footer": "© 2026 FileTools | Local processing, no privacy concerns",
+    "toolsCheck": "Tool Status Check",
+    "useNow": "Use now"
+  },
+  "tools": {
+    "pdf": { "title": "PDF Toolbox", "desc": "Merge, split, compress, rotate, delete pages, images to PDF, watermark, encrypt, PDF to images, extract text, page merge", "features": ["Merge", "Split", "Compress", "Rotate", "Delete pages", "Images to PDF", "Watermark", "Encrypt", "PDF to images", "Extract text"] },
+    "image": { "title": "Image Toolbox", "desc": "Compress, convert format, resize, crop, rotate, grayscale, flip, brightness, contrast, border, blur, sharpen, concat, watermark, image info", "features": ["Compress", "Convert", "Resize", "Crop", "Rotate", "Grayscale", "Flip", "Brightness", "Contrast", "Watermark"] },
+    "file": { "title": "Files & Folders", "desc": "Batch rename, file hash, duplicate finder, organize by type, file search, content search, folder compare, sync, folder size", "features": ["Batch rename", "File hash", "Find duplicates", "Organize by type", "File search", "Content search", "Folder size", "Folder compare", "Folder sync"] },
+    "archive": { "title": "Compress & Extract", "desc": "7z/ZIP/TAR/GZip compress, extract all formats, batch ZIP, archive preview, integrity test", "features": ["7z/ZIP compress", "Extract all", "Batch ZIP", "Archive preview", "Integrity test"] },
+    "office": { "title": "Office & Word Layout", "desc": "Word to PDF, Excel to PDF, PPT to PDF, PDF to text, PDF to Excel, image to Excel, Word formatting", "features": ["Word to PDF", "Excel to PDF", "PPT to PDF", "PDF to text", "PDF to Excel", "Image to Excel", "Word format"] },
+    "text": { "title": "Text & Documents", "desc": "CSV parsing, batch replace, deduplication, encoding conversion, word count, Markdown to HTML, HTML to Markdown, ebook conversion, document merge", "features": ["CSV", "Batch replace", "Encoding conversion", "Word count", "Markdown to HTML", "HTML to Markdown", "Ebook conversion", "Document merge"] },
+    "video": { "title": "Video Toolbox", "desc": "Compress, convert format, GIF, trim, extract audio, merge, burn subtitles, add mask, video info", "features": ["Compress", "Convert", "Video to GIF", "Trim", "Extract audio", "Merge", "Burn subtitles", "Add mask", "Video info"] },
+    "audio": { "title": "Audio & Speech", "desc": "Convert format, compress, trim, merge, speed change, audio info, speech to text (SRT)", "features": ["Convert", "Compress", "Trim", "Merge", "Speed change", "Audio info", "Speech to text"] },
+    "ocr": { "title": "OCR Toolbox", "desc": "Image to text, image to Word, batch OCR, PDF text extraction, image to searchable PDF", "features": ["Image to text", "Image to Word", "Batch OCR", "PDF text extraction", "Image to searchable PDF"] },
+    "webpage": { "title": "Webpage Toolbox", "desc": "Text to webpage, webpage to PDF, screenshot, HTML to video, slides to video", "features": ["Text to webpage", "Webpage to PDF", "Screenshot", "HTML to video", "Slides to video"] }
+  },
+  "common": {
+    "selectFile": "Select File",
+    "selectOutput": "Select Output",
+    "processing": "Processing...",
+    "success": "Success",
+    "error": "Error",
+    "copy": "Copy",
+    "download": "Download",
+    "clear": "Clear",
+    "start": "Start",
+    "noFile": "Please select a file",
+    "noOutput": "Please select output location",
+    "backHome": "Back to Home",
+    "errorTitle": "Something went wrong",
+    "errorUnknown": "An unknown error occurred",
+    "reload": "Reload"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "close": "Close"
+  }
+}

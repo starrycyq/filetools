@@ -1,8 +1,8 @@
 {
   "app": {
     "name": "FileTools 文档工具箱",
-    "slogan": "本地处理，安全无隐私担忧 | 89 个工具，一个就够",
-    "subtitle": "100% 本地处理，文件不上传，隐私安全"
+    "slogan": "本地处理，文件不上传 | 89 个工具",
+    "subtitle": "文件在本机处理，不上传服务器"
   },
   "nav": {
     "home": "返回首页",
@@ -11,30 +11,32 @@
   },
   "home": {
     "title": "选择工具",
-    "subtitle": "100% 本地处理，文件不上传，隐私安全",
+    "subtitle": "文件在本机处理，不上传服务器",
     "helpBtn": "帮助文档",
-    "featureTitle": "全新功能集",
-    "feature1": "• Office 与 Word 排版（Word转PDF、PDF转文本、一键排版）",
-    "feature2": "• 视频工具箱（压缩、格式转换、转GIF、截取、字幕烧录）",
-    "feature3": "• 文本与文档工具（CSV处理、批量替换、编码转换、电子书转换）",
-    "feature4": "• 音频与语音工具（格式转换、变速、语音转文字SRT字幕）",
+    "featureTitle": "功能概览",
+    "feature1": "Office 与 Word 排版（Word 转 PDF、PDF 转文本、Word 排版）",
+    "feature2": "视频工具箱（压缩、格式转换、转 GIF、截取、字幕烧录）",
+    "feature3": "文本与文档工具（CSV、批量替换、编码转换、电子书转换）",
+    "feature4": "音频与语音工具（格式转换、变速、语音转 SRT 字幕）",
     "badge1": "100% 本地处理",
     "badge2": "文件不上传",
     "badge3": "无广告无捆绑",
     "badge4": "89 个工具",
-    "footer": "ﾩ 2026 FileTools 文档工具箱 | 本地处理，安全无隐私担忧"
+    "footer": "© 2026 FileTools 文档工具箱 | 文件在本机处理",
+    "toolsCheck": "工具状态检测",
+    "useNow": "立即使用"
   },
   "tools": {
-    "pdf": { "title": "PDF 工具箱", "desc": "合并、拆分、压缩、旋转、删除页面、图片转PDF、添加水印、PDF加密、PDF转图片、提取文字、页面合并" },
-    "image": { "title": "图片工具箱", "desc": "压缩、格式转换、调整尺寸、裁剪、旋转、灰度、翻转、亮度、对比度、边框、模糊、锐化、拼接、水印、图片信息" },
-    "file": { "title": "文件与文件夹管理", "desc": "批量重命名、文件哈希校验、重复文件查找、文件分类、文件搜索、内容搜索、文件夹对比、同步、文件夹大小与统计" },
-    "archive": { "title": "压缩与解压", "desc": "7z/ZIP/TAR/GZip压缩、全格式解压、批量ZIP打包、压缩包预览、完整性校验" },
-    "office": { "title": "Office 与 Word 排版", "desc": "Word转PDF、Excel转PDF、PPT转PDF、PDF转文本、PDF转Excel、图片转Excel、Word一键排版" },
-    "text": { "title": "文本与文档工具", "desc": "JSON格式化、HTML格式化、Markdown生成、CSV处理、批量替换、编码转换、字数统计、Markdown转HTML、HTML转Markdown、电子书转换、文档合并" },
-    "video": { "title": "视频工具箱", "desc": "视频压缩、格式转换、转GIF、截取、提取音频、合并、字幕烧录、蒙版添加、视频信息" },
-    "audio": { "title": "音频与语音工具", "desc": "格式转换、压缩、裁剪、拼接、变速、音频信息、语音转文字（SRT字幕）" },
-    "ocr": { "title": "OCR 工具箱", "desc": "图片转文字、图片转Word、批量OCR、PDF文字提取、图片转搜索PDF" },
-    "webpage": { "title": "网页工具箱", "desc": "文本转网页、网页转PDF/截图/视频、多页幻灯片转视频（Playwright 动态录制）" }
+    "pdf": { "title": "PDF 工具箱", "desc": "合并、拆分、压缩、旋转、删除页面、图片转PDF、添加水印、PDF加密、PDF转图片、提取文字、页面合并", "features": ["PDF合并", "PDF拆分", "PDF压缩", "PDF旋转", "删除页面", "图片转PDF", "添加水印", "PDF加密", "PDF转图片", "提取文字"] },
+    "image": { "title": "图片工具箱", "desc": "压缩、格式转换、调整尺寸、裁剪、旋转、灰度、翻转、亮度、对比度、边框、模糊、锐化、拼接、水印、图片信息", "features": ["图片压缩", "格式转换", "调整尺寸", "裁剪", "旋转", "灰度", "翻转", "亮度", "对比度", "添加水印"] },
+    "file": { "title": "文件与文件夹管理", "desc": "批量重命名、文件哈希校验、重复文件查找、文件分类、文件搜索、内容搜索、文件夹对比、同步、文件夹大小与统计", "features": ["批量重命名", "文件哈希", "重复文件查找", "文件分类", "文件搜索", "内容搜索", "文件夹大小", "文件夹对比", "文件夹同步"] },
+    "archive": { "title": "压缩与解压", "desc": "7z/ZIP/TAR/GZip压缩、全格式解压、批量ZIP打包、压缩包预览、完整性校验", "features": ["7z/ZIP压缩", "全格式解压", "批量ZIP打包", "压缩包预览", "完整性校验"] },
+    "office": { "title": "Office 与 Word 排版", "desc": "Word转PDF、Excel转PDF、PPT转PDF、PDF转文本、PDF转Excel、图片转Excel、Word排版", "features": ["Word转PDF", "Excel转PDF", "PPT转PDF", "PDF转文本", "PDF转Excel", "图片转Excel", "Word排版"] },
+    "text": { "title": "文本与文档工具", "desc": "CSV解析、批量替换、文本去重、编码转换、字数统计、Markdown转HTML、HTML转Markdown、电子书转换、文档合并", "features": ["CSV处理", "批量替换", "编码转换", "字数统计", "Markdown转HTML", "HTML转Markdown", "电子书转换", "文档合并"] },
+    "video": { "title": "视频工具箱", "desc": "视频压缩、格式转换、转GIF、截取、提取音频、合并、字幕烧录、蒙版添加、视频信息", "features": ["视频压缩", "格式转换", "视频转GIF", "截取片段", "提取音频", "视频合并", "字幕烧录", "添加蒙版", "视频信息"] },
+    "audio": { "title": "音频与语音工具", "desc": "格式转换、压缩、裁剪、拼接、变速、音频信息、语音转文字（SRT字幕）", "features": ["格式转换", "压缩", "裁剪", "拼接", "变速", "音频信息", "语音转文字"] },
+    "ocr": { "title": "OCR 工具箱", "desc": "图片转文字、图片转Word、批量OCR、PDF文字提取、图片转搜索PDF", "features": ["图片转文字", "图片转Word", "批量OCR", "PDF文字提取", "图片转搜索PDF"] },
+    "webpage": { "title": "网页工具箱", "desc": "文本转网页、网页转PDF、网页截图、HTML转视频、多页幻灯片转视频", "features": ["文本转网页", "网页转PDF", "网页截图", "HTML转视频", "幻灯片视频"] }
   },
   "common": {
     "selectFile": "选择文件",
@@ -52,5 +54,10 @@
     "errorTitle": "出错了",
     "errorUnknown": "应用遇到了未知错误",
     "reload": "重新加载"
+  },
+  "settings": {
+    "title": "设置",
+    "language": "语言",
+    "close": "关闭"
   }
 }

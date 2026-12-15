@@ -1,6 +1,6 @@
-# 工作流：扫描PDF → OCR → 精美网页
+# 工作流：扫描PDF → OCR → HTML 网页
 
-将扫描版 PDF 书籍自动转换为带侧边栏、目录、滚动高亮的精美 HTML 网页。
+将扫描版 PDF 书籍自动转换为带侧边栏、目录、滚动高亮的HTML 网页。
 
 ## 效果展示
 
@@ -41,7 +41,7 @@ filetools webpage/text_to_webpage input=text.txt output=book.html title="书名"
 
 默认使用 RapidOCR（已内置，CPU 即可运行），如需更快的处理速度，可集成：
 
-- **PaddleOCR** — 完整 GPU 加速，速度快 10-50 倍
+- **PaddleOCR** — 完整 GPU 加速，批量推理更快
 - **EasyOCR** — PyTorch 后端，多语言支持好
 
 欢迎社区贡献 GPU OCR 集成！
