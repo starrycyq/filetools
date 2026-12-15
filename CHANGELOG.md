@@ -2,6 +2,19 @@
 
 本项目版本变更记录，格式遵循 [Keep a Changelog](https://keepachangelog.com/)。
 
+## [0.2.2] - 2026-12-16
+
+### 新增
+- html_to_video 补齐实现（Playwright 录制页面渲染 + ffmpeg 转 MP4，支持背景音频混流）
+
+### 修复
+- 修复图片「添加边框」选颜色名（white/blue 等）报错（parse_color 支持常见颜色名）
+- 修复 GUI 调用外部命令（Python/ffmpeg/7z 等）时弹出终端窗口（全部加 CREATE_NO_WINDOW）
+- 修复 Whisper 模型路径带 `\\?\` 长路径前缀导致 ctranslate2 打不开 model.bin
+- 修复 av 19.x 与 faster-whisper 1.2.1 不兼容（锁定 av==18.1.1）
+- OCR 遇到无法解码的图片（动画 WebP 等）给出友好提示而非原始 traceback
+- CI 构建补齐 scripts/ 目录打包（Word 排版、OCR、Whisper、网页视频脚本此前缺失）
+
 ## [0.2.1] - 2026-12-15
 
 ### 新增

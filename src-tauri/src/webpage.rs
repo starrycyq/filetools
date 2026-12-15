@@ -1,4 +1,5 @@
 use std::fs;
+use crate::tools::hide_console;
 use std::path::PathBuf;
 use std::process::Command;
 use regex::Regex;
@@ -793,7 +794,7 @@ fn find_browser() -> Result<PathBuf, String> {
     }
     // Try PATH
     for name in &["msedge", "edge", "chrome", "chromium", "brave"] {
-        if let Ok(output) = Command::new("where").arg(name).output() {
+        if let Ok(output) = hide_console(Command::new("where")).arg(name).output() {
             if output.status.success() {
                 let path = String::from_utf8_lossy(&output.stdout).trim().lines().next().unwrap_or("").to_string();
                 if !path.is_empty() {
@@ -846,7 +847,7 @@ pub fn webpage_to_pdf(
     std::fs::create_dir_all(output_dir).map_err(|e| format!("Create dir failed: {}", e))?;
 
     let url = file_url(&input);
-    let status = Command::new(&browser)
+    let status = hide_console(Command::new(&browser))
         .args([
             "--headless=new", "--disable-gpu", "--no-sandbox",
             "--disable-software-rasterizer",
@@ -884,7 +885,7 @@ pub fn html_to_image(
     let h = height.unwrap_or(800);
     let url = file_url(&input);
 
-    let status = Command::new(&browser)
+    let status = hide_console(Command::new(&browser))
         .args([
             "--headless=new", "--disable-gpu", "--no-sandbox",
             "--disable-software-rasterizer",
@@ -1011,7 +1012,7 @@ pub fn slides_to_video(
                 let input_canonical = std::fs::canonicalize(input)
                     .map_err(|e| format!("Input not found: {}", e))?;
                 let url = file_url(&input_canonical);
-                let status = Command::new(browser)
+                let status = hide_console(Command::new(browser))
                     .args([
                         "--headless=new", "--disable-gpu", "--no-sandbox",
                         "--disable-software-rasterizer",

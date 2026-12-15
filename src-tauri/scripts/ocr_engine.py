@@ -1,207 +1,243 @@
 #!/usr/bin/env python3
-"""
-RapidOCR 引擎脚本
-使用 rapidocr_onnxruntime 库进行图片/PDF 文字识别
+# -*- coding: utf-8 -*-
+"""RapidOCR 引擎脚本：支持图片 OCR、PDF OCR、可搜索 PDF 生成
 
 用法:
-  python ocr_engine.py image <输入图片> <输出文本> <语言>
-  python ocr_engine.py pdf <输入PDF> <输出文本> <语言> <DPI>
-  python ocr_engine.py searchable_pdf <输入图片/PDF> <输出PDF> <语言>
+  python ocr_engine.py image <input> <output.txt> <lang>
+  python ocr_engine.py pdf <input.pdf> <output.txt> <lang> <dpi>
+  python ocr_engine.py searchable_pdf <input.img> <output.pdf> <lang>
+
+特性:
+  - GPU 自动降级：检测到 CUDA 则用 GPU，否则用 CPU
+  - 断点续传：PDF OCR 支持 resume
+  - 流式写入：避免大文档内存爆炸
+
+依赖: rapidocr_onnxruntime, onnxruntime, PIL, numpy, fitz (PyMuPDF)
+模型: 由 rapidocr_onnxruntime 库自带，无需额外下载
 """
-
-import os
 import sys
-import tempfile
-from pathlib import Path
+import os
+import io
+import time
+
+# 确保 UTF-8 输出
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8') if hasattr(sys.stdout, 'buffer') else sys.stdout
+sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8') if hasattr(sys.stderr, 'buffer') else sys.stderr
 
 
-def get_ocr_engine():
-    """初始化 RapidOCR 引擎"""
+def setup_gpu_paths():
+    """检测并加载 NVIDIA CUDA DLL 路径（GPU 自动降级核心）"""
+    # 常见 NVIDIA CUDA 包安装位置
+    candidates = [
+        # TRAE AI Agent 的 Python 环境
+        r'C:\Users\Administrator\AppData\Roaming\TRAE SOLO CN\ModularData\ai-agent\vm\tools\python\lib\site-packages\nvidia',
+        # 系统 Python site-packages
+        os.path.join(os.path.dirname(os.__file__), 'site-packages', 'nvidia'),
+        # 用户 site-packages
+        os.path.join(os.path.expanduser('~'), 'AppData', 'Roaming', 'Python', 'Python311', 'site-packages', 'nvidia'),
+        os.path.join(os.path.expanduser('~'), 'AppData', 'Roaming', 'Python', 'Python312', 'site-packages', 'nvidia'),
+        os.path.join(os.path.expanduser('~'), 'AppData', 'Roaming', 'Python', 'Python313', 'site-packages', 'nvidia'),
+    ]
+
+    nvidia_pkgs = ['cublas\\bin', 'cuda_runtime\\bin', 'cuda_nvrtc\\bin', 'cudnn\\bin',
+                   'cufft\\bin', 'curand\\bin', 'cusolver\\bin', 'cusparse\\bin', 'nvjitlink\\bin']
+
+    for nvidia_base in candidates:
+        if not os.path.exists(nvidia_base):
+            continue
+        for pkg in nvidia_pkgs:
+            path = os.path.join(nvidia_base, pkg)
+            if os.path.exists(path):
+                os.environ['PATH'] = path + os.pathsep + os.environ.get('PATH', '')
+                if hasattr(os, 'add_dll_directory'):
+                    os.add_dll_directory(path)
+        return True
+    return False
+
+
+def create_engine(lang='ch'):
+    """创建 RapidOCR 引擎（GPU 自动降级）"""
+    # 必须在 import onnxruntime 之前设置 GPU 路径
+    has_gpu = setup_gpu_paths()
+
     try:
         from rapidocr_onnxruntime import RapidOCR
-        return RapidOCR()
     except ImportError:
-        print("错误: 未安装 rapidocr_onnxruntime，请运行: pip install rapidocr_onnxruntime", file=sys.stderr)
-        sys.exit(1)
+        print("错误: 未安装 rapidocr_onnxruntime", file=sys.stderr)
+        print("请运行: pip install rapidocr_onnxruntime onnxruntime Pillow numpy PyMuPDF", file=sys.stderr)
+        sys.exit(2)
 
-
-def ocr_image(ocr, image_path: str) -> list:
-    """对单张图片执行 OCR，返回识别结果列表"""
-    result, elapse = ocr(image_path)
-    if result is None:
-        return []
-    # result 是 [[box, text, score], ...]
-    texts = []
-    for item in result:
-        box = item[0]      # [[x1,y1],[x2,y2],[x3,y3],[x4,y4]]
-        text = item[1]     # 识别文字
-        score = item[2]    # 置信度
-        texts.append({
-            "box": box,
-            "text": text,
-            "score": score,
-        })
-    return texts
-
-
-def cmd_image(ocr, input_path: str, output_path: str, lang: str):
-    """图片 OCR：识别单张图片，保存为文本文件"""
-    texts = ocr_image(ocr, input_path)
-    if not texts:
-        print("警告: 未识别到文字", file=sys.stderr)
-    
-    lines = [t["text"] for t in texts]
-    with open(output_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines))
-    
-    print(f"成功: OCR 完成，共识别 {len(texts)} 个文本块", file=sys.stderr)
-    print(f"输出文件: {output_path}", file=sys.stderr)
-
-
-def cmd_pdf(ocr, input_path: str, output_path: str, lang: str, dpi: int):
-    """PDF OCR：逐页渲染为图片并识别，保存为文本文件"""
-    try:
-        import fitz  # PyMuPDF
-    except ImportError:
-        print("错误: 未安装 PyMuPDF，请运行: pip install PyMuPDF", file=sys.stderr)
-        sys.exit(1)
-    
-    doc = fitz.open(input_path)
-    all_text = []
-    
-    for page_num in range(len(doc)):
-        page = doc[page_num]
-        # 渲染为图片
-        pix = page.get_pixmap(dpi=dpi)
-        
-        # 保存临时图片（不用 NamedTemporaryFile，Windows 上会锁定文件）
-        tmp_fd, tmp_path = tempfile.mkstemp(suffix=".png")
-        os.close(tmp_fd)
-        pix.save(tmp_path)
-        
+    # GPU 自动降级：尝试 GPU，失败则回退 CPU
+    if has_gpu:
         try:
-            texts = ocr_image(ocr, tmp_path)
-            all_text.append(f"=== 第 {page_num + 1} 页 ===")
-            for t in texts:
-                all_text.append(t["text"])
-            all_text.append("")
-            print(f"  第 {page_num + 1}/{len(doc)} 页: 识别 {len(texts)} 个文本块", file=sys.stderr)
-        finally:
-            os.unlink(tmp_path)
-    
-    page_count = len(doc)
-    doc.close()
-    
-    with open(output_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(all_text))
-    
-    print(f"成功: PDF OCR 完成，共 {page_count} 页", file=sys.stderr)
-    print(f"输出文件: {output_path}", file=sys.stderr)
+            engine = RapidOCR(det_use_cuda=True, cls_use_cuda=True, rec_use_cuda=True)
+            print("[info] 使用 GPU 加速 (CUDA)", file=sys.stderr)
+            return engine
+        except Exception as e:
+            print(f"[warn] GPU 初始化失败，回退 CPU: {e}", file=sys.stderr)
+
+    engine = RapidOCR()
+    print("[info] 使用 CPU 模式", file=sys.stderr)
+    return engine
 
 
-def cmd_searchable_pdf(ocr, input_path: str, output_path: str, lang: str):
-    """生成可搜索 PDF：在原图上叠加不可见文字层"""
+def ocr_image(engine, image_path, output_path, lang):
+    """单图 OCR"""
+    from PIL import Image
+    import numpy as np
+
     try:
-        import fitz  # PyMuPDF
-    except ImportError:
-        print("错误: 未安装 PyMuPDF，请运行: pip install PyMuPDF", file=sys.stderr)
-        sys.exit(1)
-    
-    doc = fitz.open(input_path)
-    new_doc = fitz.open()
-    
-    for page_num in range(len(doc)):
-        page = doc[page_num]
-        page_rect = page.rect
-        
-        # 渲染为图片
-        pix = page.get_pixmap(dpi=200)
-        
-        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-            pix.save(tmp.name)
-            tmp_path = tmp.name
-        
-        try:
-            texts = ocr_image(ocr, tmp_path)
-            
-            # 创建新页面（与原页面尺寸一致）
-            new_page = new_doc.new_page(width=page_rect.width, height=page_rect.height)
-            
-            # 插入原图作为背景
-            new_page.insert_image(page_rect, filename=tmp_path)
-            
-            # 叠加不可见文字层（render_mode=3 表示不可见）
-            if texts:
-                img_width = pix.width
-                img_height = pix.height
-                scale_x = page_rect.width / img_width
-                scale_y = page_rect.height / img_height
-                
-                for t in texts:
-                    box = t["box"]
-                    text = t["text"]
-                    # 取 box 的左上角坐标
-                    x = min(p[0] for p in box) * scale_x
-                    y = min(p[1] for p in box) * scale_y
-                    # 估算字体大小（根据 box 高度）
-                    box_height = max(p[1] for p in box) - min(p[1] for p in box)
-                    font_size = box_height * scale_y
-                    
-                    if font_size < 1:
-                        font_size = 1
-                    
-                    new_page.insert_text(
-                        (x, y + font_size),  # 基线位置
-                        text,
-                        fontsize=font_size,
-                        render_mode=3,  # 3 = 不可见（仅用于搜索）
-                    )
-            
-            print(f"  第 {page_num + 1}/{len(doc)} 页: 叠加 {len(texts)} 个文本块", file=sys.stderr)
-        finally:
-            os.unlink(tmp_path)
-    
+        img = np.array(Image.open(image_path))
+    except Exception as e:
+        msg = str(e)
+        if 'WebP' in msg or 'could not create decoder' in msg:
+            raise RuntimeError(
+                '无法解码该图片（可能是动画 WebP 或特殊编码），'
+                '请先用「图片格式转换」转成 JPG/PNG 再试'
+            ) from e
+        raise
+    result, elapse = engine(img)
+
+    with open(output_path, 'w', encoding='utf-8') as f:
+        if result:
+            for box, text, conf in result:
+                if text.strip():
+                    f.write(text + '\n')
+
+    print(f"[ok] OCR完成: {output_path}")
+
+
+def ocr_pdf(engine, pdf_path, output_path, lang, dpi=200):
+    """PDF OCR（支持断点续传）"""
+    import fitz
+
+    doc = fitz.open(pdf_path)
+    total_pages = len(doc)
+
+    # 断点续传：检查已完成的页数
+    done_pages = 0
+    if os.path.exists(output_path):
+        with open(output_path, 'r', encoding='utf-8') as f:
+            done_pages = f.read().count('--- 第 ')
+        if done_pages > 0:
+            print(f"[info] 断点续传 {done_pages}/{total_pages}", file=sys.stderr)
+
+    mode = 'a' if done_pages > 0 else 'w'
+    zoom = dpi / 72
+    mat = fitz.Matrix(zoom, zoom)
+
+    from PIL import Image
+    import numpy as np
+
+    with open(output_path, mode, encoding='utf-8') as f:
+        for page_idx in range(done_pages, total_pages):
+            page_num = page_idx + 1
+            t0 = time.time()
+
+            page = doc[page_idx]
+            pix = page.get_pixmap(matrix=mat)
+            img_data = pix.tobytes('png')
+            img = np.array(Image.open(io.BytesIO(img_data)))
+
+            result, elapse = engine(img)
+
+            f.write(f'--- 第 {page_num} 页 ---\n')
+            if result:
+                for box, text, conf in result:
+                    if text.strip():
+                        f.write(text + '\n')
+            f.write('\n')
+            f.flush()
+
+            elapsed = time.time() - t0
+            done = page_idx + 1
+            pct = done / total_pages * 100
+            print(f"[progress] {done}/{total_pages} ({pct:.1f}%) {elapsed:.1f}s/页", file=sys.stderr)
+
     doc.close()
-    new_doc.save(output_path)
-    new_doc.close()
-    
-    print(f"成功: 可搜索 PDF 已生成", file=sys.stderr)
-    print(f"输出文件: {output_path}", file=sys.stderr)
+    print(f"[ok] PDF OCR完成: {output_path}")
+
+
+def ocr_to_searchable_pdf(engine, image_path, output_pdf, lang):
+    """图片转可搜索 PDF（OCR 文字层叠加在原图上）"""
+    import fitz
+    from PIL import Image
+    import numpy as np
+
+    # OCR 识别
+    img = np.array(Image.open(image_path))
+    result, elapse = engine(img)
+
+    # 用 PyMuPDF 创建 PDF：原图 + 隐藏文字层
+    img_pil = Image.open(image_path)
+    w, h = img_pil.size
+
+    doc = fitz.open()
+    page = doc.new_page(width=w, height=h)
+
+    # 插入原图
+    page.insert_image(fitz.Rect(0, 0, w, h), filename=image_path)
+
+    # 叠加隐藏文字层（每个识别框的位置）
+    if result:
+        for box, text, conf in result:
+            if not text.strip():
+                continue
+            # box 是 4 个点的坐标 [[x1,y1],[x2,y2],[x3,y3],[x4,y4]]
+            xs = [p[0] for p in box]
+            ys = [p[1] for p in box]
+            rect = fitz.Rect(min(xs), min(ys), max(xs), max(ys))
+            page.insert_text(
+                rect.tl,
+                text,
+                fontsize=12,
+                render_mode=3,  # 隐藏文字（不可见但可选可搜索）
+            )
+
+    doc.save(output_pdf)
+    doc.close()
+    print(f"[ok] 可搜索PDF已生成: {output_pdf}")
 
 
 def main():
-    if len(sys.argv) < 5:
+    if len(sys.argv) < 2:
         print("用法:", file=sys.stderr)
-        print("  python ocr_engine.py image <输入图片> <输出文本> <语言>", file=sys.stderr)
-        print("  python ocr_engine.py pdf <输入PDF> <输出文本> <语言> <DPI>", file=sys.stderr)
-        print("  python ocr_engine.py searchable_pdf <输入图片/PDF> <输出PDF> <语言>", file=sys.stderr)
+        print("  python ocr_engine.py image <input> <output.txt> <lang>", file=sys.stderr)
+        print("  python ocr_engine.py pdf <input.pdf> <output.txt> <lang> <dpi>", file=sys.stderr)
+        print("  python ocr_engine.py searchable_pdf <input.img> <output.pdf> <lang>", file=sys.stderr)
         sys.exit(1)
-    
-    subcmd = sys.argv[1]
-    input_path = sys.argv[2]
-    output_path = sys.argv[3]
-    lang = sys.argv[4]
-    
-    if not os.path.isfile(input_path):
-        print(f"错误: 输入文件不存在 - {input_path}", file=sys.stderr)
-        sys.exit(1)
-    
-    ocr = get_ocr_engine()
-    
-    if subcmd == "image":
-        cmd_image(ocr, input_path, output_path, lang)
-    elif subcmd == "pdf":
-        if len(sys.argv) < 6:
-            print("错误: pdf 子命令需要 DPI 参数", file=sys.stderr)
+
+    mode = sys.argv[1]
+
+    if mode == 'image':
+        if len(sys.argv) < 5:
+            print("错误: image 模式需要 <input> <output> <lang>", file=sys.stderr)
             sys.exit(1)
+        input_path, output_path, lang = sys.argv[2], sys.argv[3], sys.argv[4]
+        engine = create_engine(lang)
+        ocr_image(engine, input_path, output_path, lang)
+
+    elif mode == 'pdf':
+        if len(sys.argv) < 6:
+            print("错误: pdf 模式需要 <input> <output> <lang> <dpi>", file=sys.stderr)
+            sys.exit(1)
+        pdf_path, output_path, lang = sys.argv[2], sys.argv[3], sys.argv[4]
         dpi = int(sys.argv[5])
-        cmd_pdf(ocr, input_path, output_path, lang, dpi)
-    elif subcmd == "searchable_pdf":
-        cmd_searchable_pdf(ocr, input_path, output_path, lang)
+        engine = create_engine(lang)
+        ocr_pdf(engine, pdf_path, output_path, lang, dpi)
+
+    elif mode == 'searchable_pdf':
+        if len(sys.argv) < 5:
+            print("错误: searchable_pdf 模式需要 <input> <output> <lang>", file=sys.stderr)
+            sys.exit(1)
+        image_path, output_pdf, lang = sys.argv[2], sys.argv[3], sys.argv[4]
+        engine = create_engine(lang)
+        ocr_to_searchable_pdf(engine, image_path, output_pdf, lang)
+
     else:
-        print(f"未知子命令: {subcmd}", file=sys.stderr)
+        print(f"错误: 未知模式 {mode}", file=sys.stderr)
         sys.exit(1)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

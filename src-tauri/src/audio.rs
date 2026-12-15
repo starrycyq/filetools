@@ -1,4 +1,5 @@
 use std::process::Command;
+use crate::tools::hide_console;
 
 use crate::tools;
 
@@ -210,7 +211,7 @@ pub fn get_audio_info(input_path: String) -> Result<String, String> {
         );
     }
     let ffprobe_cmd = tools::resolve_command("ffprobe");
-    let output = Command::new(&ffprobe_cmd)
+    let output = hide_console(Command::new(&ffprobe_cmd))
         .args([
             "-v",
             "quiet",

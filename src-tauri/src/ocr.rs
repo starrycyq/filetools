@@ -1,4 +1,5 @@
 use std::path::{Path, PathBuf};
+use crate::tools::hide_console;
 use std::process::Command;
 use std::sync::OnceLock;
 
@@ -32,7 +33,7 @@ fn rapidocr_script_path() -> Option<PathBuf> {
 
 /// 测试给定的 python 可执行文件能否 import rapidocr_onnxruntime
 fn python_has_rapidocr(python_path: &str) -> bool {
-    let output = Command::new(python_path)
+    let output = hide_console(Command::new(python_path))
         .args(["-c", "import rapidocr_onnxruntime"])
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
@@ -94,7 +95,7 @@ fn check_rapidocr_available() -> Result<(String, PathBuf), String> {
 /// 调用 Python OCR 脚本
 fn run_rapidocr(args: &[&str]) -> Result<String, String> {
     let (python_cmd, script) = check_rapidocr_available()?;
-    let mut cmd = Command::new(&python_cmd);
+    let mut cmd = hide_console(Command::new(&python_cmd));
     cmd.arg(&script);
     for a in args {
         cmd.arg(a);

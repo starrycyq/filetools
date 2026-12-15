@@ -86,7 +86,16 @@ def ocr_image(engine, image_path, output_path, lang):
     from PIL import Image
     import numpy as np
 
-    img = np.array(Image.open(image_path))
+    try:
+        img = np.array(Image.open(image_path))
+    except Exception as e:
+        msg = str(e)
+        if 'WebP' in msg or 'could not create decoder' in msg:
+            raise RuntimeError(
+                '无法解码该图片（可能是动画 WebP 或特殊编码），'
+                '请先用「图片格式转换」转成 JPG/PNG 再试'
+            ) from e
+        raise
     result, elapse = engine(img)
 
     with open(output_path, 'w', encoding='utf-8') as f:

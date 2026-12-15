@@ -669,9 +669,20 @@ pub fn add_text_watermark(
 }
 
 fn parse_color(hex: &str) -> Result<Rgba<u8>, String> {
-    let hex = hex.trim_start_matches('#');
+    // 常见颜色名映射（GUI 下拉框传的是颜色名）
+    let named = match hex.trim().to_lowercase().as_str() {
+        "white" | "#ffffff" => "ffffff",
+        "black" | "#000000" => "000000",
+        "red" | "#ff0000" => "ff0000",
+        "green" | "#00ff00" => "00ff00",
+        "blue" | "#0000ff" => "0000ff",
+        "yellow" | "#ffff00" => "ffff00",
+        "gray" | "grey" | "#808080" => "808080",
+        _ => hex.trim_start_matches('#'),
+    };
+    let hex = named;
     if hex.len() != 6 {
-        return Err("颜色格式无效，需要6位十六进制".to_string());
+        return Err("颜色格式无效，需要6位十六进制或常见颜色名".to_string());
     }
     let r = u8::from_str_radix(&hex[0..2], 16).map_err(|e| format!("颜色解析失败: {}", e))?;
     let g = u8::from_str_radix(&hex[2..4], 16).map_err(|e| format!("颜色解析失败: {}", e))?;

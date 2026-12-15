@@ -57,6 +57,13 @@ def format_timestamp(seconds):
     return f"{hours:02d}:{minutes:02d}:{secs:02d},{millis:03d}"
 
 
+def _clean_win32_path(p):
+    """去掉 Windows 长路径前缀 \\?\（ctranslate2 等 C 库不支持）"""
+    if isinstance(p, str) and p.startswith('\\?\\'):
+        return p[4:]
+    return p
+
+
 def get_local_model_path(model_size):
     """优先查找本地捆绑的模型路径
 
@@ -64,7 +71,7 @@ def get_local_model_path(model_size):
       1. 脚本同级 ../models/<model_size>/  (tools-bundle 捆绑)
       2. None (回退到 HuggingFace 自动下载)
     """
-    script_dir = os.path.dirname(os.path.abspath(__file__))
+    script_dir = os.path.dirname(os.path.abspath(_clean_win32_path(__file__)))
     local_path = os.path.join(script_dir, '..', 'models', model_size)
     # 必须含 model.bin 才算完整
     if os.path.isfile(os.path.join(local_path, 'model.bin')):

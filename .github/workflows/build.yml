@@ -56,6 +56,8 @@ jobs:
           New-Item -ItemType Directory -Path release/tools -Force | Out-Null
           Copy-Item -Path "tools-bundle/packed/*" -Destination "release/tools" -Recurse -Force
           Copy-Item -Path "src-tauri/target/release/filetools.exe" -Destination "release/filetools.exe" -Force
+          # Python 脚本目录（Word 排版 / OCR / Whisper / 网页视频脚本，GUI 与 CLI 都依赖）
+          Copy-Item -Path "src-tauri/scripts/*" -Destination "release/scripts" -Recurse -Force
 
       - name: Self-sign executable
         shell: pwsh

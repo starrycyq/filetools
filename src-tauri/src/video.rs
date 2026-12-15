@@ -1,4 +1,5 @@
 use crate::tools::execute_ffmpeg;
+use crate::tools::hide_console;
 use std::fs;
 use std::path::Path;
 use std::process::Command;
@@ -149,7 +150,7 @@ pub fn get_video_info(input_path: String) -> Result<String, String> {
         );
     }
     let ffprobe_cmd = crate::tools::resolve_command("ffprobe");
-    let output = Command::new(&ffprobe_cmd)
+    let output = hide_console(Command::new(&ffprobe_cmd))
         .args([
             "-v",
             "quiet",

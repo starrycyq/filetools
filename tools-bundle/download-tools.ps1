@@ -402,7 +402,7 @@ if ((Test-Path (Join-Path $whisperModelsDir "model.bin")) -and -not $Force) {
 # 安装 Whisper Python 依赖（faster-whisper 首次运行会自动下载模型）
 if (Test-Path $bundledPython) {
     Write-Host "  安装 Whisper Python 依赖..." -ForegroundColor Yellow
-    $whisperPackages = @("faster-whisper")
+    $whisperPackages = @("faster-whisper", "av==18.1.1")
     foreach ($pkg in $whisperPackages) {
         Write-Host "    安装 $pkg..." -ForegroundColor DarkGray
         & $bundledPython -m pip install $pkg --quiet 2>&1 | Out-Null

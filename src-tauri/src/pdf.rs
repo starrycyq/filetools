@@ -1,4 +1,5 @@
 use lopdf::{Dictionary, Document, Object, ObjectId};
+use crate::tools::hide_console;
 use std::collections::{HashMap, HashSet};
 use std::panic::AssertUnwindSafe;
 use std::path::Path;
@@ -794,7 +795,7 @@ pub fn extract_pdf_text(input_path: String, output_path: String) -> Result<Strin
     // 优先使用 poppler pdftotext（更可靠，支持更多 PDF 类型）
     if crate::tools::check_command_available("pdftotext") {
         let pdftotext = crate::tools::resolve_command("pdftotext");
-        let output = std::process::Command::new(&pdftotext)
+        let output = hide_console(std::process::Command::new(&pdftotext))
             .arg(&input_path)
             .arg(&output_path)
             .stdout(std::process::Stdio::piped())

@@ -1,5 +1,5 @@
 #define MyAppName "FileTools"
-#define MyAppVersion "0.2.1"
+#define MyAppVersion "0.2.2"
 #define MyAppExeName "filetools.exe"
 #define AppExe "src-tauri\target\release\filetools.exe"
 #define ToolsDir "tools-bundle\packed"
@@ -49,6 +49,7 @@ Source: "{#ToolsDir}\whisper\*"; DestDir: "{app}\tools\whisper"; Components: whi
 Source: "{#ToolsDir}\libreoffice\*"; DestDir: "{app}\tools\libreoffice"; Components: office; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#ToolsDir}\playwright\*"; DestDir: "{app}\tools\playwright"; Components: webpage; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#ToolsDir}\pandoc\*"; DestDir: "{app}\tools\pandoc"; Components: pandoc; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "src-tauri\scripts\*"; DestDir: "{app}\scripts"; Components: core; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"

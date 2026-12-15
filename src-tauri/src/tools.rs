@@ -5,6 +5,17 @@ use std::sync::OnceLock;
 
 static TOOL_CACHE: OnceLock<HashMap<String, String>> = OnceLock::new();
 
+/// Windows 下隐藏控制台窗口：GUI 模式调用外部命令（Python/ffmpeg/7z 等）不弹窗
+#[cfg(windows)]
+fn hide_console(cmd: std::process::Command) -> std::process::Command {
+    cmd.creation_flags(0x08000000) // CREATE_NO_WINDOW
+}
+
+#[cfg(not(windows))]
+fn hide_console(cmd: std::process::Command) -> std::process::Command {
+    cmd
+}
+
 /// 将相对路径转为绝对路径（基于当前工作目录）
 pub fn abs_path(path: &str) -> String {
     let p = Path::new(path);
@@ -173,7 +184,7 @@ fn find_bundled_tool(cmd: &str) -> Option<String> {
 }
 
 fn is_in_path(name: &str) -> bool {
-    Command::new(name)
+    hide_console(Command::new(name))
         .arg("--version")
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
@@ -458,7 +469,7 @@ fn whisper_script_exists() -> bool {
 
 /// Execute an external command and return output
 pub fn execute_command(program: &str, args: &[&str]) -> Result<String, String> {
-    let mut cmd = Command::new(program);
+    let mut cmd = hide_console(Command::new(program));
     for arg in args {
         cmd.arg(arg);
     }
@@ -517,7 +528,7 @@ pub fn convert_with_libreoffice(
         program.clone()
     };
 
-    let mut cmd = Command::new(&actual_program);
+    let mut cmd = hide_console(Command::new(&actual_program));
     cmd.arg("--headless")
         .arg("--convert-to")
         .arg(format)
@@ -615,7 +626,7 @@ pub fn execute_7z(args: &[&str]) -> Result<String, String> {
         return Err("未检测到7z，请安装后使用: https://7-zip.org/download.html".to_string());
     }
     let cmd = resolve_command("7z");
-    let output = Command::new(&cmd)
+    let output = hide_console(Command::new(&cmd))
         .args(args)
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
