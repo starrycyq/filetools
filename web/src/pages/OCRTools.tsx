@@ -24,18 +24,6 @@ interface OcrFile {
 
 type OcrTab = 'image_to_text' | 'image_to_word' | 'batch_ocr' | 'pdf_ocr' | 'image_to_searchable_pdf'
 
-const langCodeMap: Record<string, string> = {
-  ch: '简体中文', en: 'English', ch_en: '中英文混合',
-}
-
-const tabs: { id: OcrTab; label: string; icon: ElementType }[] = [
-  { id: 'image_to_text', label: '图片转文字', icon: TextT },
-  { id: 'image_to_word', label: '图片转Word', icon: FileDoc },
-  { id: 'batch_ocr', label: '批量OCR', icon: CopySimple },
-  { id: 'pdf_ocr', label: 'PDF文字提取', icon: FilePdf },
-  { id: 'image_to_searchable_pdf', label: '图片转搜索PDF', icon: ImagesSquare },
-]
-
 const fileTypes: Record<OcrTab, string[]> = {
   image_to_text: ['jpg', 'jpeg', 'png', 'bmp', 'webp', 'tiff', 'gif'],
   image_to_word: ['jpg', 'jpeg', 'png', 'bmp', 'webp', 'tiff', 'gif'],
@@ -55,6 +43,19 @@ const outputExt: Record<OcrTab, string> = {
 export default function OCRTools() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+
+  const langCodeMap: Record<string, string> = {
+    ch: t('ocrTools.langCh'), en: 'English', ch_en: t('ocrTools.langChEn'),
+  }
+
+  const tabs: { id: OcrTab; label: string; icon: ElementType }[] = [
+    { id: 'image_to_text', label: t('ocrTools.tabs.imageToText'), icon: TextT },
+    { id: 'image_to_word', label: t('ocrTools.tabs.imageToWord'), icon: FileDoc },
+    { id: 'batch_ocr', label: t('ocrTools.tabs.batchOcr'), icon: CopySimple },
+    { id: 'pdf_ocr', label: t('ocrTools.tabs.pdfOcr'), icon: FilePdf },
+    { id: 'image_to_searchable_pdf', label: t('ocrTools.tabs.imageToSearchablePdf'), icon: ImagesSquare },
+  ]
+
   const [files, setFiles] = useState<OcrFile[]>([])
   const [activeTab, setActiveTab] = useState<OcrTab>('image_to_text')
   const [lang, setLang] = useState('ch_en')
@@ -69,7 +70,7 @@ export default function OCRTools() {
   }, [])
 
   const pickFile = async () => {
-    const filter = [{ name: '文件', extensions: fileTypes[activeTab] }]
+    const filter = [{ name: t('ocrTools.filterFile'), extensions: fileTypes[activeTab] }]
 
     if (activeTab === 'batch_ocr') {
       const result = await open({ multiple: true, filters: filter })
@@ -114,7 +115,7 @@ export default function OCRTools() {
           break
         }
         case 'batch_ocr': {
-          const outPath = await open({ directory: true, title: '选择输出目录' })
+          const outPath = await open({ directory: true, title: t('ocrTools.selectOutDir') })
           if (!outPath) { setIsProcessing(false); return }
           res = await invoke<string>('batch_ocr', { inputPaths: files.map(f => f.path), outputDir: outPath, lang, outputFormat: 'txt' })
           break
@@ -134,7 +135,7 @@ export default function OCRTools() {
       }
       setResult(res!)
     } catch (e: unknown) {
-      setError(typeof e === 'string' ? e : (e as Error).message || '处理失败')
+      setError(typeof e === 'string' ? e : (e as Error).message || t('ocrTools.processFail'))
     } finally {
       setIsProcessing(false)
     }
@@ -156,10 +157,10 @@ export default function OCRTools() {
       <header className="px-6 py-4 border-b border-slate-200 bg-white flex items-center gap-4">
         <button onClick={() => navigate('/')} className="flex items-center gap-2 p-2 hover:bg-slate-100 rounded-lg transition-colors">
           <ArrowLeft size={20} className="text-slate-600" />
-          <span className="font-medium text-slate-600">返回首页</span>
+          <span className="font-medium text-slate-600">{t('common.backHome')}</span>
         </button>
-        <h1 className="text-xl font-bold text-slate-800">OCR 工具箱</h1>
-        <span className="px-2 py-0.5 bg-purple-100 text-purple-700 text-xs rounded-full font-medium">{availableLangs.length || '多'}种语言</span>
+        <h1 className="text-xl font-bold text-slate-800">{t('ocrTools.title')}</h1>
+        <span className="px-2 py-0.5 bg-purple-100 text-purple-700 text-xs rounded-full font-medium">{availableLangs.length ? t('ocrTools.langCount', { count: availableLangs.length }) : t('ocrTools.multiLang')}</span>
       </header>
 
       <div className="max-w-4xl mx-auto p-6">
@@ -188,7 +189,7 @@ export default function OCRTools() {
         <div className="space-y-6">
           {/* Language Selector */}
           <motion.div layout className="p-4 bg-white rounded-xl border border-slate-200">
-            <h3 className="text-sm font-semibold text-slate-700 mb-3">识别语言</h3>
+            <h3 className="text-sm font-semibold text-slate-700 mb-3">{t('ocrTools.recognitionLang')}</h3>
             <div className="flex flex-wrap gap-2 mb-3">
               {commonLangs.map(code => {
                 const active = lang === code
@@ -216,9 +217,9 @@ export default function OCRTools() {
                 className="flex-1 px-3 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-purple-300"
                 placeholder="ch_en"
               />
-              <span className="text-xs text-slate-400">RapidOCR: ch / en / ch_en</span>
+              <span className="text-xs text-slate-400">{t('ocrTools.rapidocrHint')}</span>
               {availableLangs.length > 0 && (
-                <span className="text-xs text-slate-400">已检测 {availableLangs.length} 种语言</span>
+                <span className="text-xs text-slate-400">{t('ocrTools.detectedLangs', { count: availableLangs.length })}</span>
               )}
             </div>
           </motion.div>
@@ -226,7 +227,7 @@ export default function OCRTools() {
           {/* PDF OCR DPI */}
           {activeTab === 'pdf_ocr' && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4 bg-white rounded-xl border border-slate-200">
-              <h3 className="text-sm font-semibold text-slate-700 mb-2">PDF 转换 DPI</h3>
+              <h3 className="text-sm font-semibold text-slate-700 mb-2">{t('ocrTools.pdfDpi')}</h3>
               <div className="flex items-center gap-4">
                 <input
                   type="range"
@@ -246,13 +247,13 @@ export default function OCRTools() {
           <motion.div layout className="p-4 bg-white rounded-xl border border-slate-200">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold text-slate-700">
-                {isMultiFile ? '选择图片（可多选）' : '选择文件'}
+                {isMultiFile ? t('ocrTools.selectImagesMulti') : t('common.selectFile')}
               </h3>
               <button
                 onClick={pickFile}
                 className="px-4 py-2 bg-purple-500 text-white text-sm rounded-lg hover:bg-purple-600 transition-colors"
               >
-                {isMultiFile ? '选择多张图片' : '选择文件'}
+                {isMultiFile ? t('ocrTools.selectMultiImages') : t('common.selectFile')}
               </button>
             </div>
 
@@ -263,7 +264,7 @@ export default function OCRTools() {
                     <span className="text-sm text-slate-700 truncate">{f.name}</span>
                     {!isProcessing && (
                       <button onClick={() => removeFile(f.id)} className="text-slate-400 hover:text-red-500 text-xs">
-                        移除
+                        {t('ocrTools.remove')}
                       </button>
                     )}
                   </div>
@@ -286,10 +287,10 @@ export default function OCRTools() {
               {isProcessing ? (
                 <span className="flex items-center justify-center gap-2">
                   <Spinner size={18} className="animate-spin" />
-                  处理中...
+                  {t('common.processing')}
                 </span>
               ) : (
-                `开始${tabs.find(t => t.id === activeTab)?.label || '处理'}`
+                t('ocrTools.startAction', { action: tabs.find(tab => tab.id === activeTab)?.label || t('ocrTools.process') })
               )}
             </button>
           </motion.div>

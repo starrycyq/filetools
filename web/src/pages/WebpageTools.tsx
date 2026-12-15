@@ -19,24 +19,25 @@ import {
 type Theme = 'dark' | 'light' | 'academic' | 'vintage'
 type Tab = 'text_to_webpage' | 'webpage_to_pdf' | 'html_to_image' | 'html_to_video' | 'slides_to_video'
 
-const themes: { id: Theme; name: string; desc: string; colors: string }[] = [
-  { id: 'dark', name: '深色学术', desc: '深蓝背景，适合技术文档', colors: 'from-indigo-500 to-purple-500' },
-  { id: 'light', name: '简洁白净', desc: '白底黑字，大留白', colors: 'from-slate-400 to-slate-600' },
-  { id: 'academic', name: '学术论文', desc: '牛皮纸色调，衬线字体', colors: 'from-amber-500 to-orange-500' },
-  { id: 'vintage', name: '复古书卷', desc: '古典排版，书卷气息', colors: 'from-yellow-600 to-amber-700' },
-]
-
-const tabs: { id: Tab; name: string; icon: typeof Globe; desc: string }[] = [
-  { id: 'text_to_webpage', name: '文本转网页', icon: Globe, desc: '纯文本 → HTML' },
-  { id: 'webpage_to_pdf', name: '网页转PDF', icon: FilePdf, desc: 'HTML → PDF' },
-  { id: 'html_to_image', name: '网页截图', icon: Camera, desc: 'HTML → PNG' },
-  { id: 'html_to_video', name: 'HTML转视频', icon: VideoCamera, desc: 'HTML → MP4（动态录制）' },
-  { id: 'slides_to_video', name: '幻灯片视频', icon: FilmSlate, desc: '多 HTML → MP4' },
-]
-
 export default function WebpageTools() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+
+  const themes: { id: Theme; name: string; desc: string; colors: string }[] = [
+    { id: 'dark', name: t('webpageTools.themes.dark.name'), desc: t('webpageTools.themes.dark.desc'), colors: 'from-indigo-500 to-purple-500' },
+    { id: 'light', name: t('webpageTools.themes.light.name'), desc: t('webpageTools.themes.light.desc'), colors: 'from-slate-400 to-slate-600' },
+    { id: 'academic', name: t('webpageTools.themes.academic.name'), desc: t('webpageTools.themes.academic.desc'), colors: 'from-amber-500 to-orange-500' },
+    { id: 'vintage', name: t('webpageTools.themes.vintage.name'), desc: t('webpageTools.themes.vintage.desc'), colors: 'from-yellow-600 to-amber-700' },
+  ]
+
+  const tabs: { id: Tab; name: string; icon: typeof Globe; desc: string }[] = [
+    { id: 'text_to_webpage', name: t('webpageTools.tabs.textToWebpage'), icon: Globe, desc: t('webpageTools.tabDescs.textToWebpage') },
+    { id: 'webpage_to_pdf', name: t('webpageTools.tabs.webpageToPdf'), icon: FilePdf, desc: t('webpageTools.tabDescs.webpageToPdf') },
+    { id: 'html_to_image', name: t('webpageTools.tabs.htmlToImage'), icon: Camera, desc: t('webpageTools.tabDescs.htmlToImage') },
+    { id: 'html_to_video', name: t('webpageTools.tabs.htmlToVideo'), icon: VideoCamera, desc: t('webpageTools.tabDescs.htmlToVideo') },
+    { id: 'slides_to_video', name: t('webpageTools.tabs.slidesToVideo'), icon: FilmSlate, desc: t('webpageTools.tabDescs.slidesToVideo') },
+  ]
+
   const [activeTab, setActiveTab] = useState<Tab>('text_to_webpage')
   const [inputFile, setInputFile] = useState<string | null>(null)
   const [inputFiles, setInputFiles] = useState<string[]>([])
@@ -57,7 +58,7 @@ export default function WebpageTools() {
 
   const selectInput = async (exts: string[]) => {
     const selected = await open({
-      filters: [{ name: '文件', extensions: exts }]
+      filters: [{ name: t('webpageTools.filterFile'), extensions: exts }]
     })
     if (selected) {
       setInputFile(selected as string)
@@ -71,7 +72,7 @@ export default function WebpageTools() {
   const selectMultipleInputs = async (exts: string[]) => {
     const selected = await open({
       multiple: true,
-      filters: [{ name: '文件', extensions: exts }]
+      filters: [{ name: t('webpageTools.filterFile'), extensions: exts }]
     })
     if (selected) {
       setInputFiles(selected as string[])
@@ -80,7 +81,7 @@ export default function WebpageTools() {
 
   const selectOutput = async (exts: string[]) => {
     const selected = await save({
-      filters: [{ name: '输出文件', extensions: exts }]
+      filters: [{ name: t('webpageTools.filterOutput'), extensions: exts }]
     })
     if (selected) setOutputFile(selected as string)
   }
@@ -102,7 +103,7 @@ export default function WebpageTools() {
           inputPath: inputFile,
           outputPath: outputFile,
           title,
-          author: author || '未知作者',
+          author: author || t('webpageTools.unknownAuthor'),
           theme,
           toc,
         })
@@ -140,7 +141,7 @@ export default function WebpageTools() {
       }
       setResult(res)
     } catch (e: unknown) {
-      setError(String(e))
+      setError(t('webpageTools.processFail', { msg: e }))
     } finally {
       setProcessing(false)
     }
@@ -169,9 +170,9 @@ export default function WebpageTools() {
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <button onClick={() => navigate('/')} className="flex items-center gap-2 text-slate-600 hover:text-slate-900 transition-colors">
             <ArrowLeft size={20} />
-            <span className="font-medium">返回首页</span>
+            <span className="font-medium">{t('common.backHome')}</span>
           </button>
-          <h1 className="text-lg font-bold text-slate-800">网页工具箱</h1>
+          <h1 className="text-lg font-bold text-slate-800">{t('webpageTools.title')}</h1>
           <div className="w-16"></div>
         </div>
       </header>
@@ -205,21 +206,21 @@ export default function WebpageTools() {
           {/* 文本转网页 - 主题选择 */}
           {activeTab === 'text_to_webpage' && (
             <div className="bg-white rounded-2xl border border-slate-200 p-6">
-              <h2 className="font-semibold text-slate-800 mb-4">选择主题</h2>
+              <h2 className="font-semibold text-slate-800 mb-4">{t('webpageTools.selectTheme')}</h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {themes.map(t => (
+                {themes.map(th => (
                   <button
-                    key={t.id}
-                    onClick={() => setTheme(t.id)}
+                    key={th.id}
+                    onClick={() => setTheme(th.id)}
                     className={`p-4 rounded-xl border-2 transition-all text-left ${
-                      theme === t.id
+                      theme === th.id
                         ? 'border-blue-500 bg-blue-50 shadow-md'
                         : 'border-slate-200 hover:border-slate-300'
                     }`}
                   >
-                    <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${t.colors} mb-3`}></div>
-                    <div className="font-medium text-slate-800 text-sm">{t.name}</div>
-                    <div className="text-xs text-slate-500 mt-1">{t.desc}</div>
+                    <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${th.colors} mb-3`}></div>
+                    <div className="font-medium text-slate-800 text-sm">{th.name}</div>
+                    <div className="text-xs text-slate-500 mt-1">{th.desc}</div>
                   </button>
                 ))}
               </div>
@@ -228,28 +229,28 @@ export default function WebpageTools() {
 
           {/* 参数配置 */}
           <div className="bg-white rounded-2xl border border-slate-200 p-6">
-            <h2 className="font-semibold text-slate-800 mb-4">参数配置</h2>
+            <h2 className="font-semibold text-slate-800 mb-4">{t('webpageTools.config')}</h2>
 
             {activeTab === 'text_to_webpage' && (
               <>
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">页面标题 *</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('webpageTools.titleLabel')}</label>
                     <input
                       type="text"
                       value={title}
                       onChange={e => setTitle(e.target.value)}
-                      placeholder="输入网页标题"
+                      placeholder={t('webpageTools.titlePlaceholder')}
                       className="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">作者</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('webpageTools.authorLabel')}</label>
                     <input
                       type="text"
                       value={author}
                       onChange={e => setAuthor(e.target.value)}
-                      placeholder="输入作者名（可选）"
+                      placeholder={t('webpageTools.authorPlaceholder')}
                       className="w-full p-2.5 border border-slate-200 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
                     />
                   </div>
@@ -262,7 +263,7 @@ export default function WebpageTools() {
                       onChange={e => setToc(e.target.checked)}
                       className="w-4 h-4 rounded border-slate-300 text-blue-600"
                     />
-                    <span className="text-sm text-slate-700">自动生成目录</span>
+                    <span className="text-sm text-slate-700">{t('webpageTools.autoToc')}</span>
                   </label>
                 </div>
               </>
@@ -271,7 +272,7 @@ export default function WebpageTools() {
             {activeTab === 'html_to_image' && (
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">截图宽度</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">{t('webpageTools.imgWidth')}</label>
                   <input
                     type="number"
                     value={imgWidth}
@@ -280,7 +281,7 @@ export default function WebpageTools() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">截图高度</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">{t('webpageTools.imgHeight')}</label>
                   <input
                     type="number"
                     value={imgHeight}
@@ -295,7 +296,7 @@ export default function WebpageTools() {
               <>
                 <div className="grid md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">每页时长（秒）</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('webpageTools.durationLabel')}</label>
                     <input
                       type="number"
                       step="0.5"
@@ -305,7 +306,7 @@ export default function WebpageTools() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">视频宽度</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('webpageTools.videoWidth')}</label>
                     <input
                       type="number"
                       value={videoWidth}
@@ -314,7 +315,7 @@ export default function WebpageTools() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">视频高度</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-1">{t('webpageTools.videoHeight')}</label>
                     <input
                       type="number"
                       value={videoHeight}
@@ -324,32 +325,32 @@ export default function WebpageTools() {
                   </div>
                 </div>
                 <div className="mt-4">
-                  <label className="block text-sm font-medium text-slate-700 mb-1">背景音频（可选）</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">{t('webpageTools.audioLabel')}</label>
                   <button
                     onClick={async () => {
-                      const sel = await open({ filters: [{ name: '音频', extensions: ['mp3', 'wav', 'm4a', 'aac'] }] })
+                      const sel = await open({ filters: [{ name: t('webpageTools.filterAudio'), extensions: ['mp3', 'wav', 'm4a', 'aac'] }] })
                       if (sel) setAudioFile(sel as string)
                     }}
                     className="w-full p-3 border border-slate-200 rounded-lg hover:border-blue-500 transition-colors text-left text-sm text-slate-600"
                   >
-                    {audioFile ? audioFile.split(/[/\\]/).pop() : '选择音频文件（可选）'}
+                    {audioFile ? audioFile.split(/[/\\]/).pop() : t('webpageTools.selectAudio')}
                   </button>
                 </div>
               </>
             )}
 
             {activeTab === 'webpage_to_pdf' && (
-              <p className="text-sm text-slate-500">将 HTML 网页转为 PDF 文件，使用无头浏览器渲染，保留完整样式。</p>
+              <p className="text-sm text-slate-500">{t('webpageTools.webpageToPdfDesc')}</p>
             )}
           </div>
 
           {/* 文件选择 */}
           <div className="bg-white rounded-2xl border border-slate-200 p-6">
-            <h2 className="font-semibold text-slate-800 mb-4">文件选择</h2>
+            <h2 className="font-semibold text-slate-800 mb-4">{t('webpageTools.fileSelect')}</h2>
             {activeTab === 'slides_to_video' ? (
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">输入文件（可多选）*</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">{t('webpageTools.inputFilesMulti')}</label>
                   <button
                     onClick={() => selectMultipleInputs(inputExts)}
                     className="w-full p-4 border-2 border-dashed border-slate-300 rounded-xl hover:border-blue-500 transition-colors text-left"
@@ -358,15 +359,15 @@ export default function WebpageTools() {
                       <FileText size={24} className="text-slate-400" />
                       <div>
                         <p className="font-medium text-slate-700 text-sm">
-                          {inputFiles.length > 0 ? `已选 ${inputFiles.length} 个文件` : '选择多个 HTML 文件'}
+                          {inputFiles.length > 0 ? t('webpageTools.selectedFiles', { count: inputFiles.length }) : t('webpageTools.selectMultiHtml')}
                         </p>
-                        <p className="text-xs text-slate-500">支持 {inputExts.map(e => '.' + e).join(' ')}</p>
+                        <p className="text-xs text-slate-500">{t('webpageTools.supportExts', { exts: inputExts.map(e => '.' + e).join(' ') })}</p>
                       </div>
                     </div>
                   </button>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">输出文件 *</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">{t('webpageTools.outputLabel')}</label>
                   <button
                     onClick={() => selectOutput(outputExts)}
                     className="w-full p-4 border-2 border-dashed border-slate-300 rounded-xl hover:border-blue-500 transition-colors text-left"
@@ -375,9 +376,9 @@ export default function WebpageTools() {
                       <VideoCamera size={24} className="text-slate-400" />
                       <div>
                         <p className="font-medium text-slate-700 text-sm">
-                          {outputFile ? outputFile.split(/[/\\]/).pop() : '选择输出位置'}
+                          {outputFile ? outputFile.split(/[/\\]/).pop() : t('common.selectOutput')}
                         </p>
-                        <p className="text-xs text-slate-500">输出 .{outputExts[0]} 文件</p>
+                        <p className="text-xs text-slate-500">{t('webpageTools.outputExt', { ext: outputExts[0] })}</p>
                       </div>
                     </div>
                   </button>
@@ -386,7 +387,7 @@ export default function WebpageTools() {
             ) : (
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">输入文件 *</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">{t('webpageTools.inputLabel')}</label>
                   <button
                     onClick={() => selectInput(inputExts)}
                     className="w-full p-4 border-2 border-dashed border-slate-300 rounded-xl hover:border-blue-500 transition-colors text-left"
@@ -395,15 +396,15 @@ export default function WebpageTools() {
                       <FileText size={24} className="text-slate-400" />
                       <div>
                         <p className="font-medium text-slate-700 text-sm">
-                          {inputFile ? inputFile.split(/[/\\]/).pop() : '选择输入文件'}
+                          {inputFile ? inputFile.split(/[/\\]/).pop() : t('webpageTools.selectInput')}
                         </p>
-                        <p className="text-xs text-slate-500">支持 {inputExts.map(e => '.' + e).join(' ')}</p>
+                        <p className="text-xs text-slate-500">{t('webpageTools.supportExts', { exts: inputExts.map(e => '.' + e).join(' ') })}</p>
                       </div>
                     </div>
                   </button>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">输出文件 *</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">{t('webpageTools.outputLabel')}</label>
                   <button
                     onClick={() => selectOutput(outputExts)}
                     className="w-full p-4 border-2 border-dashed border-slate-300 rounded-xl hover:border-blue-500 transition-colors text-left"
@@ -420,9 +421,9 @@ export default function WebpageTools() {
                       )}
                       <div>
                         <p className="font-medium text-slate-700 text-sm">
-                          {outputFile ? outputFile.split(/[/\\]/).pop() : '选择输出位置'}
+                          {outputFile ? outputFile.split(/[/\\]/).pop() : t('common.selectOutput')}
                         </p>
-                        <p className="text-xs text-slate-500">输出 .{outputExts[0]} 文件</p>
+                        <p className="text-xs text-slate-500">{t('webpageTools.outputExt', { ext: outputExts[0] })}</p>
                       </div>
                     </div>
                   </button>
@@ -438,14 +439,14 @@ export default function WebpageTools() {
             className="w-full py-4 bg-blue-500 text-white rounded-xl font-medium hover:bg-blue-600 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
           >
             {processing ? (
-              <><Spinner size={20} className="animate-spin" /> 处理中...</>
+              <><Spinner size={20} className="animate-spin" /> {t('common.processing')}</>
             ) : (
               <>
-                {activeTab === 'text_to_webpage' && <><Globe size={20} /> 生成网页</>}
-                {activeTab === 'webpage_to_pdf' && <><FilePdf size={20} /> 转换PDF</>}
-                {activeTab === 'html_to_image' && <><Camera size={20} /> 截图</>}
-                {activeTab === 'html_to_video' && <><VideoCamera size={20} /> 生成视频</>}
-                {activeTab === 'slides_to_video' && <><FilmSlate size={20} /> 生成幻灯片视频</>}
+                {activeTab === 'text_to_webpage' && <><Globe size={20} /> {t('webpageTools.generateWebpage')}</>}
+                {activeTab === 'webpage_to_pdf' && <><FilePdf size={20} /> {t('webpageTools.convertToPdf')}</>}
+                {activeTab === 'html_to_image' && <><Camera size={20} /> {t('webpageTools.takeScreenshot')}</>}
+                {activeTab === 'html_to_video' && <><VideoCamera size={20} /> {t('webpageTools.generateVideo')}</>}
+                {activeTab === 'slides_to_video' && <><FilmSlate size={20} /> {t('webpageTools.generateSlidesVideo')}</>}
               </>
             )}
           </button>
@@ -474,14 +475,14 @@ export default function WebpageTools() {
 
           {/* 使用说明 */}
           <div className="p-6 bg-gradient-to-r from-teal-50 to-cyan-50 rounded-2xl border border-teal-200">
-            <h3 className="font-semibold text-slate-800 mb-2">功能说明</h3>
+            <h3 className="font-semibold text-slate-800 mb-2">{t('webpageTools.helpTitle')}</h3>
             <div className="text-sm text-slate-600 space-y-1">
-              <p><b>文本转网页</b> — 将纯文本/Markdown 转为精美 HTML 网页，支持 4 套主题，自动目录生成。</p>
-              <p><b>网页转PDF</b> — 将 HTML 网页转为 PDF 文件，使用无头浏览器渲染，保留完整样式。</p>
-              <p><b>网页截图</b> — 将 HTML 网页截图为 PNG 图片，可自定义宽高。</p>
-              <p><b>HTML转视频</b> — 用 Playwright 录制 HTML 渲染过程为 MP4，支持 CSS 动画、JS 交互，可叠加背景音频。</p>
-              <p><b>幻灯片视频</b> — 多个 HTML/图片文件合成 MP4 幻灯片视频，每页可指定停留时长。</p>
-              <p className="text-teal-600 mt-2">完整管道：文本 → HTML → PDF / 截图 / 视频，一个工具搞定所有文档转换。</p>
+              <p><b>{t('webpageTools.tabs.textToWebpage')}</b>{t('webpageTools.featTextToWebpage')}</p>
+              <p><b>{t('webpageTools.tabs.webpageToPdf')}</b>{t('webpageTools.featWebpageToPdf')}</p>
+              <p><b>{t('webpageTools.tabs.htmlToImage')}</b>{t('webpageTools.featHtmlToImage')}</p>
+              <p><b>{t('webpageTools.tabs.htmlToVideo')}</b>{t('webpageTools.featHtmlToVideo')}</p>
+              <p><b>{t('webpageTools.tabs.slidesToVideo')}</b>{t('webpageTools.featSlidesToVideo')}</p>
+              <p className="text-teal-600 mt-2">{t('webpageTools.pipeline')}</p>
             </div>
           </div>
         </div>

@@ -29,6 +29,7 @@ interface OfficeFile {
 
 function OfficeTools() {
   const navigate = useNavigate()
+  const { t } = useTranslation()
   const [files, setFiles] = useState<OfficeFile[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
   const [result, setResult] = useState<string | null>(null)
@@ -43,13 +44,13 @@ function OfficeTools() {
   const handleFileSelect = async () => {
     try {
       const filterMap: Record<string, { name: string; extensions: string[] }> = {
-        word_format: { name: 'Word文档', extensions: ['doc', 'docx'] },
-        word_to_pdf: { name: 'Word文档', extensions: ['doc', 'docx'] },
-        excel_to_pdf: { name: 'Excel表格', extensions: ['xls', 'xlsx'] },
-        ppt_to_pdf: { name: 'PPT演示文稿', extensions: ['ppt', 'pptx'] },
-        pdf_to_txt: { name: 'PDF文档', extensions: ['pdf'] },
-        pdf_to_excel: { name: 'PDF文档', extensions: ['pdf'] },
-        image_to_excel: { name: '图片文件', extensions: ['jpg', 'jpeg', 'png', 'bmp', 'gif'] },
+        word_format: { name: t('officeTools.filterWord'), extensions: ['doc', 'docx'] },
+        word_to_pdf: { name: t('officeTools.filterWord'), extensions: ['doc', 'docx'] },
+        excel_to_pdf: { name: t('officeTools.filterExcel'), extensions: ['xls', 'xlsx'] },
+        ppt_to_pdf: { name: t('officeTools.filterPpt'), extensions: ['ppt', 'pptx'] },
+        pdf_to_txt: { name: t('officeTools.filterPdf'), extensions: ['pdf'] },
+        pdf_to_excel: { name: t('officeTools.filterPdf'), extensions: ['pdf'] },
+        image_to_excel: { name: t('officeTools.filterImage'), extensions: ['jpg', 'jpeg', 'png', 'bmp', 'gif'] },
       }
       
       const selected = await open({
@@ -105,7 +106,7 @@ function OfficeTools() {
       
       const selected = await save({
         filters: [{
-          name: '输出文件',
+          name: t('officeTools.filterOutput'),
           extensions: extensions[activeTab] || ['pdf']
         }]
       })
@@ -119,12 +120,12 @@ function OfficeTools() {
 
   const handleProcess = async () => {
     if (files.length === 0) {
-      setError('请至少选择一个文件')
+      setError(t('officeTools.errNoFile'))
       return
     }
 
     if (!outputPath) {
-      setError('请选择输出路径')
+      setError(t('officeTools.errNoOutput'))
       return
     }
 
@@ -181,25 +182,25 @@ function OfficeTools() {
           })
           break
         default:
-          throw new Error('未知操作')
+          throw new Error(t('officeTools.errUnknown'))
       }
 
       setResult(response)
     } catch (err: unknown) {
-      setError(`转换失败: ${err}`)
+      setError(t('officeTools.processFail', { msg: err }))
     } finally {
       setIsProcessing(false)
     }
   }
 
   const tabs = [
-    { id: 'word_to_pdf', label: 'Word转PDF', icon: FileDoc },
-    { id: 'excel_to_pdf', label: 'Excel转PDF', icon: FileXls },
-    { id: 'ppt_to_pdf', label: 'PPT转PDF', icon: FilePpt },
-    { id: 'pdf_to_txt', label: 'PDF转文本', icon: FilePdf },
-    { id: 'pdf_to_excel', label: 'PDF转Excel', icon: FilePdf },
-    { id: 'image_to_excel', label: '图片转Excel', icon: Image },
-    { id: 'word_format', label: 'Word排版', icon: TextAlignLeft },
+    { id: 'word_to_pdf', label: t('officeTools.tabs.wordToPdf'), icon: FileDoc },
+    { id: 'excel_to_pdf', label: t('officeTools.tabs.excelToPdf'), icon: FileXls },
+    { id: 'ppt_to_pdf', label: t('officeTools.tabs.pptToPdf'), icon: FilePpt },
+    { id: 'pdf_to_txt', label: t('officeTools.tabs.pdfToTxt'), icon: FilePdf },
+    { id: 'pdf_to_excel', label: t('officeTools.tabs.pdfToExcel'), icon: FilePdf },
+    { id: 'image_to_excel', label: t('officeTools.tabs.imageToExcel'), icon: Image },
+    { id: 'word_format', label: t('officeTools.tabs.wordFormat'), icon: TextAlignLeft },
   ] as const
 
   const getFileIcon = (type: 'word' | 'excel' | 'ppt' | 'pdf' | 'image') => {
@@ -220,15 +221,15 @@ function OfficeTools() {
   const getFileTypeLabel = (type: 'word' | 'excel' | 'ppt' | 'pdf' | 'image') => {
     switch (type) {
       case 'word':
-        return 'Word文档'
+        return t('officeTools.typeWord')
       case 'excel':
-        return 'Excel表格'
+        return t('officeTools.typeExcel')
       case 'ppt':
-        return 'PPT演示文稿'
+        return t('officeTools.typePpt')
       case 'pdf':
-        return 'PDF文档'
+        return t('officeTools.typePdf')
       case 'image':
-        return '图片'
+        return t('officeTools.typeImage')
     }
   }
 
@@ -242,6 +243,13 @@ function OfficeTools() {
     return true
   })
 
+  const selectKind =
+    activeTab === 'word_to_pdf' || activeTab === 'word_format' ? t('officeTools.kindWord') :
+    activeTab === 'excel_to_pdf' ? t('officeTools.kindExcel') :
+    activeTab === 'ppt_to_pdf' ? t('officeTools.kindPpt') :
+    activeTab === 'pdf_to_txt' || activeTab === 'pdf_to_excel' ? t('officeTools.kindPdf') :
+    t('officeTools.kindImage')
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
       <header className="px-6 py-8 border-b border-slate-200 bg-white">
@@ -249,7 +257,7 @@ function OfficeTools() {
           <div className="flex items-center gap-4 mb-6">
             <button onClick={() => navigate('/')} className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-800">
               <ArrowLeft size={20} />
-              返回首页
+              {t('common.backHome')}
             </button>
           </div>
           
@@ -259,8 +267,8 @@ function OfficeTools() {
                 <FileDoc weight="fill" size={28} className="text-white" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-slate-800">Office 与 Word 排版</h1>
-                  <p className="text-slate-500">Word转PDF、Excel转PDF、PPT转PDF、PDF转文本、PDF转Excel、图片转Excel、Word排版</p>
+                <h1 className="text-2xl font-bold text-slate-800">{t('officeTools.title')}</h1>
+                <p className="text-slate-500">{t('officeTools.subtitle')}</p>
               </div>
             </div>
           </motion.div>
@@ -300,20 +308,14 @@ function OfficeTools() {
               >
                 <Upload size={40} className="mx-auto text-slate-400 mb-3" />
                 <h3 className="text-lg font-medium text-slate-700 mb-1">
-                  点击选择{
-                    activeTab === 'word_to_pdf' || activeTab === 'word_format' ? 'Word' :
-                    activeTab === 'excel_to_pdf' ? 'Excel' :
-                    activeTab === 'ppt_to_pdf' ? 'PPT' :
-                    activeTab === 'pdf_to_txt' || activeTab === 'pdf_to_excel' ? 'PDF' :
-                    '图片'
-                  }文件
+                  {t('officeTools.selectFileTitle', { kind: selectKind })}
                 </h3>
-                <p className="text-sm text-slate-500">支持多选</p>
+                <p className="text-sm text-slate-500">{t('officeTools.multiSelect')}</p>
               </div>
 
               {filteredFiles.length > 0 && (
                 <div className="mb-6">
-                  <h3 className="text-sm font-medium text-slate-700 mb-3">已选择的文件 ({filteredFiles.length})</h3>
+                  <h3 className="text-sm font-medium text-slate-700 mb-3">{t('officeTools.selectedFiles', { count: filteredFiles.length })}</h3>
                   <div className="space-y-2 max-h-64 overflow-y-auto">
                     {filteredFiles.map((file, index) => (
                       <motion.div
@@ -346,105 +348,105 @@ function OfficeTools() {
               <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
                 {activeTab === 'word_to_pdf' && (
                   <>
-                    <h3 className="text-lg font-medium text-slate-800 mb-4">Word转PDF</h3>
-                    <p className="text-sm text-slate-500 mb-6">将Word文档(.doc, .docx)转换为PDF格式</p>
+                    <h3 className="text-lg font-medium text-slate-800 mb-4">{t('officeTools.tabs.wordToPdf')}</h3>
+                    <p className="text-sm text-slate-500 mb-6">{t('officeTools.descWordToPdf')}</p>
                     <div className="mb-6 p-4 bg-purple-50 rounded-lg">
-                      <p className="text-sm text-purple-700">需要安装LibreOffice</p>
-                      <p className="text-xs text-purple-600 mt-1">此功能需要系统安装LibreOffice软件</p>
+                      <p className="text-sm text-purple-700">{t('officeTools.needLibreOffice')}</p>
+                      <p className="text-xs text-purple-600 mt-1">{t('officeTools.needLibreOfficeDesc')}</p>
                     </div>
                   </>
                 )}
 
                 {activeTab === 'excel_to_pdf' && (
                   <>
-                    <h3 className="text-lg font-medium text-slate-800 mb-4">Excel转PDF</h3>
-                    <p className="text-sm text-slate-500 mb-6">将Excel表格(.xls, .xlsx)转换为PDF格式</p>
+                    <h3 className="text-lg font-medium text-slate-800 mb-4">{t('officeTools.tabs.excelToPdf')}</h3>
+                    <p className="text-sm text-slate-500 mb-6">{t('officeTools.descExcelToPdf')}</p>
                     <div className="mb-6 p-4 bg-purple-50 rounded-lg">
-                      <p className="text-sm text-purple-700">需要安装LibreOffice</p>
-                      <p className="text-xs text-purple-600 mt-1">此功能需要系统安装LibreOffice软件</p>
+                      <p className="text-sm text-purple-700">{t('officeTools.needLibreOffice')}</p>
+                      <p className="text-xs text-purple-600 mt-1">{t('officeTools.needLibreOfficeDesc')}</p>
                     </div>
                   </>
                 )}
 
                 {activeTab === 'ppt_to_pdf' && (
                   <>
-                    <h3 className="text-lg font-medium text-slate-800 mb-4">PPT转PDF</h3>
-                    <p className="text-sm text-slate-500 mb-6">将PPT演示文稿(.ppt, .pptx)转换为PDF格式</p>
+                    <h3 className="text-lg font-medium text-slate-800 mb-4">{t('officeTools.tabs.pptToPdf')}</h3>
+                    <p className="text-sm text-slate-500 mb-6">{t('officeTools.descPptToPdf')}</p>
                     <div className="mb-6 p-4 bg-purple-50 rounded-lg">
-                      <p className="text-sm text-purple-700">需要安装LibreOffice</p>
-                      <p className="text-xs text-purple-600 mt-1">此功能需要系统安装LibreOffice软件</p>
+                      <p className="text-sm text-purple-700">{t('officeTools.needLibreOffice')}</p>
+                      <p className="text-xs text-purple-600 mt-1">{t('officeTools.needLibreOfficeDesc')}</p>
                     </div>
                   </>
                 )}
 
                 {activeTab === 'pdf_to_txt' && (
                   <>
-                    <h3 className="text-lg font-medium text-slate-800 mb-4">PDF转文本</h3>
-                    <p className="text-sm text-slate-500 mb-6">提取PDF文档中的文字内容，保存为TXT文件</p>
+                    <h3 className="text-lg font-medium text-slate-800 mb-4">{t('officeTools.tabs.pdfToTxt')}</h3>
+                    <p className="text-sm text-slate-500 mb-6">{t('officeTools.descPdfToTxt')}</p>
                   </>
                 )}
 
                 {activeTab === 'pdf_to_excel' && (
                   <>
-                    <h3 className="text-lg font-medium text-slate-800 mb-4">PDF转Excel</h3>
-                    <p className="text-sm text-slate-500 mb-6">将PDF表格转换为可编辑的Excel格式</p>
+                    <h3 className="text-lg font-medium text-slate-800 mb-4">{t('officeTools.tabs.pdfToExcel')}</h3>
+                    <p className="text-sm text-slate-500 mb-6">{t('officeTools.descPdfToExcel')}</p>
                     <div className="mb-6 p-4 bg-purple-50 rounded-lg">
-                      <p className="text-sm text-purple-700">需要安装LibreOffice</p>
-                      <p className="text-xs text-purple-600 mt-1">此功能需要系统安装LibreOffice软件</p>
+                      <p className="text-sm text-purple-700">{t('officeTools.needLibreOffice')}</p>
+                      <p className="text-xs text-purple-600 mt-1">{t('officeTools.needLibreOfficeDesc')}</p>
                     </div>
                   </>
                 )}
 
                 {activeTab === 'image_to_excel' && (
                   <>
-                    <h3 className="text-lg font-medium text-slate-800 mb-4">图片转Excel</h3>
-                    <p className="text-sm text-slate-500 mb-6">使用OCR识别图片中的表格，转换为Excel格式</p>
+                    <h3 className="text-lg font-medium text-slate-800 mb-4">{t('officeTools.tabs.imageToExcel')}</h3>
+                    <p className="text-sm text-slate-500 mb-6">{t('officeTools.descImageToExcel')}</p>
                     <div className="mb-6 p-4 bg-purple-50 rounded-lg">
-                      <p className="text-sm text-purple-700">需要安装Tesseract OCR</p>
-                      <p className="text-xs text-purple-600 mt-1">此功能需要系统安装Tesseract OCR软件</p>
+                      <p className="text-sm text-purple-700">{t('officeTools.needTesseract')}</p>
+                      <p className="text-xs text-purple-600 mt-1">{t('officeTools.needTesseractDesc')}</p>
                     </div>
                   </>
                 )}
 
                 {activeTab === 'word_format' && (
                   <>
-                    <h3 className="text-lg font-medium text-slate-800 mb-4">Word 一键排版</h3>
-                    <p className="text-sm text-slate-500 mb-6">统一字体、字号、行距、首行缩进、标题样式</p>
+                    <h3 className="text-lg font-medium text-slate-800 mb-4">{t('officeTools.tabs.wordFormat')}</h3>
+                    <p className="text-sm text-slate-500 mb-6">{t('officeTools.descWordFormat')}</p>
                     <div className="grid grid-cols-2 gap-4 mb-6">
                       <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">正文字体</label>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">{t('officeTools.fmtFontLabel')}</label>
                         <select value={fmtFont} onChange={e => setFmtFont(e.target.value)} className="w-full p-2 border border-slate-300 rounded-lg">
-                          <option value="宋体">宋体</option>
-                          <option value="黑体">黑体</option>
-                          <option value="微软雅黑">微软雅黑</option>
-                          <option value="仿宋">仿宋</option>
+                          <option value="宋体">{t('officeTools.fontSimSun')}</option>
+                          <option value="黑体">{t('officeTools.fontSimHei')}</option>
+                          <option value="微软雅黑">{t('officeTools.fontYaHei')}</option>
+                          <option value="仿宋">{t('officeTools.fontFangSong')}</option>
                         </select>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">字号</label>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">{t('officeTools.fmtFontSizeLabel')}</label>
                         <select value={fmtFontSize} onChange={e => setFmtFontSize(e.target.value)} className="w-full p-2 border border-slate-300 rounded-lg">
-                          <option value="初号">初号</option>
-                          <option value="小初">小初</option>
-                          <option value="一号">一号</option>
-                          <option value="二号">二号</option>
-                          <option value="小二">小二</option>
-                          <option value="三号">三号</option>
-                          <option value="小三">小三</option>
-                          <option value="四号">四号</option>
-                          <option value="小四">小四</option>
-                          <option value="五号">五号</option>
+                          <option value="初号">{t('officeTools.sizeChu')}</option>
+                          <option value="小初">{t('officeTools.sizeXiaoChu')}</option>
+                          <option value="一号">{t('officeTools.sizeYi')}</option>
+                          <option value="二号">{t('officeTools.sizeEr')}</option>
+                          <option value="小二">{t('officeTools.sizeXiaoEr')}</option>
+                          <option value="三号">{t('officeTools.sizeSan')}</option>
+                          <option value="小三">{t('officeTools.sizeXiaoSan')}</option>
+                          <option value="四号">{t('officeTools.sizeSi')}</option>
+                          <option value="小四">{t('officeTools.sizeXiaoSi')}</option>
+                          <option value="五号">{t('officeTools.sizeWu')}</option>
                         </select>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">行距</label>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">{t('officeTools.fmtLineSpacingLabel')}</label>
                         <select value={fmtLineSpacing} onChange={e => setFmtLineSpacing(Number(e.target.value))} className="w-full p-2 border border-slate-300 rounded-lg">
-                          <option value={1}>1.0 倍</option>
-                          <option value={1.5}>1.5 倍</option>
-                          <option value={2}>2.0 倍</option>
+                          <option value={1}>{t('officeTools.spacing1')}</option>
+                          <option value={1.5}>{t('officeTools.spacing15')}</option>
+                          <option value={2}>{t('officeTools.spacing2')}</option>
                         </select>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">首行缩进（字符）</label>
+                        <label className="block text-sm font-medium text-slate-700 mb-2">{t('officeTools.fmtIndentLabel')}</label>
                         <input type="number" min={0} max={4} value={fmtIndent} onChange={e => setFmtIndent(Number(e.target.value))} className="w-full p-2 border border-slate-300 rounded-lg" />
                       </div>
                     </div>
@@ -453,7 +455,7 @@ function OfficeTools() {
 
                 {/* 输出路径选择 */}
                 <div className="mb-6">
-                  <label className="block text-sm font-medium text-slate-700 mb-2">输出路径</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">{t('officeTools.outputLabel')}</label>
                   <button
                     onClick={selectOutputPath}
                     className="w-full p-4 border-2 border-dashed border-slate-300 rounded-xl hover:border-purple-400 transition-colors text-left"
@@ -462,10 +464,10 @@ function OfficeTools() {
                       <FilePdf size={24} className="text-slate-400" />
                       <div>
                         <p className="font-medium text-slate-700">
-                          {outputPath ? outputPath.split(/[/\\\\]/).pop() : '选择输出位置'}
+                          {outputPath ? outputPath.split(/[/\\]/).pop() : t('officeTools.outputPlaceholder')}
                         </p>
                         <p className="text-sm text-slate-500">
-                          {outputPath || '点击选择'}
+                          {outputPath || t('officeTools.outputClick')}
                         </p>
                       </div>
                     </div>
@@ -474,7 +476,7 @@ function OfficeTools() {
 
                 <div className="flex items-center justify-between">
                   <div className="text-sm text-slate-500">
-                    {filteredFiles.length > 0 ? <span>已选择 {filteredFiles.length} 个文件</span> : <span>请选择文件</span>}
+                    {filteredFiles.length > 0 ? <span>{t('officeTools.fileCount', { count: filteredFiles.length })}</span> : <span>{t('common.noFile')}</span>}
                   </div>
                   <button
                     onClick={handleProcess}
@@ -488,12 +490,12 @@ function OfficeTools() {
                     {isProcessing ? (
                       <>
                         <Spinner size={18} className="animate-spin" />
-                        转换中...
+                        {t('officeTools.converting')}
                       </>
                     ) : (
                       <>
                         <Download size={18} />
-                        开始转换
+                        {t('officeTools.startConvert')}
                       </>
                     )}
                   </button>
@@ -524,11 +526,11 @@ function OfficeTools() {
             <div className="flex flex-wrap justify-center gap-4 text-sm text-slate-600">
               <span className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                100% 本地处理
+                {t('officeTools.localProcessing')}
               </span>
               <span className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-                文件不上传服务器
+                {t('officeTools.noUpload')}
               </span>
             </div>
           </motion.div>

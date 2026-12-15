@@ -37,28 +37,32 @@ interface ToolStatus {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const toolMeta: Record<string, { name: string; description: string; icon: ElementType; category: 'office' | 'media' | 'ocr' | 'archive' | 'lang' }> = {
-    libreoffice: { name: 'LibreOffice', description: 'Office 文档转换（Word/Excel/PPT 转 PDF）', icon: FileDoc, category: 'office' },
-    ffmpeg: { name: 'FFmpeg', description: '视频/音频处理（压缩、格式转换、转 GIF、提取音频）', icon: VideoCamera, category: 'media' },
-    poppler: { name: 'Poppler', description: 'PDF 转图片、PDF 文字提取', icon: FilePdf, category: 'office' },
-    pandoc: { name: 'Pandoc', description: '电子书格式转换（EPUB 等）', icon: BookOpen, category: 'office' },
-    python: { name: 'Python', description: 'Word 排版、RapidOCR、Whisper 依赖', icon: Terminal, category: 'lang' },
-    rapidocr: { name: 'RapidOCR', description: '图片文字识别（OCR），基于 ONNX 运行时', icon: Scan, category: 'ocr' },
-    whisper: { name: 'Whisper', description: '语音识别（音频/视频转字幕），faster-whisper', icon: Waveform, category: 'ocr' },
-    '7z': { name: '7-Zip', description: '压缩解压（7z/ZIP/RAR/TAR/GZip）', icon: FileZip, category: 'archive' },
-}
-
-const categoryLabels: Record<string, string> = {
-    office: 'Office 与 PDF',
-    media: '媒体处理',
-    ocr: 'OCR 与语音',
-    archive: '压缩解压',
-    lang: '运行时环境',
+const toolIcons: Record<string, { name: string; icon: ElementType; category: 'office' | 'media' | 'ocr' | 'archive' | 'lang' }> = {
+    libreoffice: { name: 'LibreOffice', icon: FileDoc, category: 'office' },
+    ffmpeg: { name: 'FFmpeg', icon: VideoCamera, category: 'media' },
+    poppler: { name: 'Poppler', icon: FilePdf, category: 'office' },
+    pandoc: { name: 'Pandoc', icon: BookOpen, category: 'office' },
+    python: { name: 'Python', icon: Terminal, category: 'lang' },
+    rapidocr: { name: 'RapidOCR', icon: Scan, category: 'ocr' },
+    whisper: { name: 'Whisper', icon: Waveform, category: 'ocr' },
+    '7z': { name: '7-Zip', icon: FileZip, category: 'archive' },
 }
 
 export default function ToolsCheck() {
   const { t } = useTranslation()
     const navigate = useNavigate()
+
+    const toolMeta: Record<string, { name: string; description: string; icon: ElementType; category: 'office' | 'media' | 'ocr' | 'archive' | 'lang' }> = Object.fromEntries(
+        Object.entries(toolIcons).map(([key, meta]) => [key, { ...meta, description: t(`toolsCheck.tools.${key}`) }])
+    )
+
+    const categoryLabels: Record<string, string> = {
+        office: t('toolsCheck.categories.office'),
+        media: t('toolsCheck.categories.media'),
+        ocr: t('toolsCheck.categories.ocr'),
+        archive: t('toolsCheck.categories.archive'),
+        lang: t('toolsCheck.categories.lang'),
+    }
     const [status, setStatus] = useState<ToolStatus | null>(null)
     const [loading, setLoading] = useState(true)
     const [checking, setChecking] = useState(false)
@@ -118,16 +122,16 @@ export default function ToolsCheck() {
                 <div className="max-w-5xl mx-auto flex items-center justify-between">
                     <button onClick={() => navigate('/')} className="flex items-center gap-2 text-slate-600 hover:text-slate-900 transition-colors">
                         <ArrowLeft size={20} />
-                        <span className="font-medium">返回首页</span>
+                        <span className="font-medium">{t('common.backHome')}</span>
                     </button>
-                    <h1 className="text-lg font-bold text-slate-800">工具状态检测</h1>
+                    <h1 className="text-lg font-bold text-slate-800">{t('toolsCheck.title')}</h1>
                     <button
                         onClick={checkTools}
                         disabled={checking}
                         className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-600 text-sm font-medium transition-colors disabled:opacity-50"
                     >
                         <ArrowClockwise size={16} className={checking ? 'animate-spin' : ''} />
-                        重新检测
+                        {t('toolsCheck.recheck')}
                     </button>
                 </div>
             </header>
@@ -137,7 +141,7 @@ export default function ToolsCheck() {
                     {loading ? (
                         <div className="p-12 bg-white rounded-2xl border border-slate-200 flex flex-col items-center gap-3">
                             <div className="w-8 h-8 border-3 border-slate-200 border-t-blue-500 rounded-full animate-spin"></div>
-                            <span className="text-sm text-slate-500">正在检测外部工具...</span>
+                            <span className="text-sm text-slate-500">{t('toolsCheck.checking')}</span>
                         </div>
                     ) : status ? (
                         <>
@@ -163,11 +167,11 @@ export default function ToolsCheck() {
                                     </div>
                                     <div className="flex-1">
                                         <h2 className="text-lg font-bold text-slate-800 mb-1">
-                                            {installedCount === totalCount ? '所有工具就绪' : '部分工具缺失'}
+                                            {installedCount === totalCount ? t('toolsCheck.allReady') : t('toolsCheck.someMissing')}
                                         </h2>
                                         <p className="text-sm text-slate-600 mb-3">
-                                            已安装 <b className="text-slate-800">{installedCount}</b> / {totalCount} 个外部工具
-                                            {status.bundled && <span className="ml-2 text-green-600">（已启用内置工具包）</span>}
+                                            {t('toolsCheck.installedLabel')} <b className="text-slate-800">{installedCount}</b> / {totalCount} {t('toolsCheck.externalToolsUnit')}
+                                            {status.bundled && <span className="ml-2 text-green-600">{t('toolsCheck.bundledEnabled')}</span>}
                                         </p>
                                         {/* 进度条 */}
                                         <div className="w-full h-2 bg-white rounded-full overflow-hidden">
@@ -193,7 +197,7 @@ export default function ToolsCheck() {
                                 >
                                     <Package size={20} className="text-blue-500 flex-shrink-0 mt-0.5" />
                                     <div className="text-sm text-blue-700">
-                                        <b>内置工具模式已启用</b> —— FFmpeg、LibreOffice、Poppler、Pandoc、Python、RapidOCR、Whisper、7-Zip、Playwright 等外部工具已随应用打包，无需手动安装。
+                                        <b>{t('toolsCheck.bundledTitle')}</b>{t('toolsCheck.bundledDesc')}
                                     </div>
                                 </motion.div>
                             )}
@@ -234,11 +238,11 @@ export default function ToolsCheck() {
                                                             <p className="font-medium text-slate-800">{meta.name}</p>
                                                             {installed ? (
                                                                 <span className="flex items-center gap-1 text-xs text-green-600">
-                                                                    <CheckCircle size={12} /> 已就绪
+                                                                    <CheckCircle size={12} /> {t('toolsCheck.ready')}
                                                                 </span>
                                                             ) : (
                                                                 <span className="flex items-center gap-1 text-xs text-red-500">
-                                                                    <XCircle size={12} /> 未安装
+                                                                    <XCircle size={12} /> {t('toolsCheck.notInstalled')}
                                                                 </span>
                                                             )}
                                                         </div>
@@ -249,7 +253,7 @@ export default function ToolsCheck() {
                                                                 className="flex items-center gap-1 px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600 transition-colors"
                                                             >
                                                                 <Download size={12} />
-                                                                下载安装
+                                                                {t('toolsCheck.downloadInstall')}
                                                             </button>
                                                         )}
                                                     </div>
@@ -268,19 +272,19 @@ export default function ToolsCheck() {
                             >
                                 <h3 className="font-semibold text-slate-800 mb-2 flex items-center gap-2">
                                     <Info size={18} className="text-teal-500" />
-                                    关于工具检测
+                                    {t('toolsCheck.aboutTitle')}
                                 </h3>
                                 <div className="text-sm text-slate-600 space-y-1">
-                                    <p>• <b>内置工具</b>：随应用打包，无需用户干预，启动即可使用。</p>
-                                    <p>• <b>外部工具</b>：从源码构建时需自行安装并加入系统 PATH；安装包版本已内置全部外部工具。</p>
-                                    <p>• <b>RapidOCR / Whisper</b>：依赖 Python 环境，内置脚本和模型，无需额外配置。</p>
-                                    <p>• 检测依据：调用命令行验证（如 <code className="bg-slate-200 px-1 rounded">soffice --version</code>），失败即视为未安装。</p>
+                                    <p>• <b>{t('toolsCheck.termBundled')}</b>{t('toolsCheck.aboutBundled')}</p>
+                                    <p>• <b>{t('toolsCheck.termExternal')}</b>{t('toolsCheck.aboutExternal')}</p>
+                                    <p>• <b>RapidOCR / Whisper</b>{t('toolsCheck.aboutOcr')}</p>
+                                    <p>• {t('toolsCheck.aboutMethodPrefix')}<code className="bg-slate-200 px-1 rounded">soffice --version</code>{t('toolsCheck.aboutMethodSuffix')}</p>
                                 </div>
                             </motion.div>
                         </>
                     ) : (
                         <div className="p-12 bg-red-50 border border-red-200 rounded-2xl text-center text-red-700">
-                            工具检测失败，请稍后重试
+                            {t('toolsCheck.checkFailed')}
                         </div>
                     )}
                 </div>

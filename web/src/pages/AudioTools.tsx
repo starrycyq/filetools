@@ -25,16 +25,6 @@ type AudioTab =
     | 'convert' | 'compress' | 'trim' | 'merge'
     | 'speed' | 'info' | 'transcribe'
 
-const tabs: { id: AudioTab; label: string; icon: ElementType }[] = [
-    { id: 'convert', label: '格式转换', icon: Swap },
-    { id: 'compress', label: '压缩', icon: FileArchive },
-    { id: 'trim', label: '裁剪', icon: Scissors },
-    { id: 'merge', label: '拼接', icon: ArrowsMerge },
-    { id: 'speed', label: '变速', icon: Speedometer },
-    { id: 'info', label: '音频信息', icon: Info },
-    { id: 'transcribe', label: '语音转文字', icon: Microphone },
-]
-
 const formatOptions: Record<string, string[]> = {
     convert: ['mp3', 'wav', 'flac', 'aac', 'ogg', 'opus', 'wma'],
     compress: ['mp3'],
@@ -43,6 +33,16 @@ const formatOptions: Record<string, string[]> = {
 export default function AudioTools() {
   const { t } = useTranslation()
     const navigate = useNavigate()
+
+    const tabs: { id: AudioTab; label: string; icon: ElementType }[] = [
+        { id: 'convert', label: t('audioTools.tabs.convert'), icon: Swap },
+        { id: 'compress', label: t('audioTools.tabs.compress'), icon: FileArchive },
+        { id: 'trim', label: t('audioTools.tabs.trim'), icon: Scissors },
+        { id: 'merge', label: t('audioTools.tabs.merge'), icon: ArrowsMerge },
+        { id: 'speed', label: t('audioTools.tabs.speed'), icon: Speedometer },
+        { id: 'info', label: t('audioTools.tabs.info'), icon: Info },
+        { id: 'transcribe', label: t('audioTools.tabs.transcribe'), icon: Microphone },
+    ]
     const [activeTab, setActiveTab] = useState<AudioTab>('convert')
     const [files, setFiles] = useState<{ id: string; name: string; path: string }[]>([])
     const [isProcessing, setIsProcessing] = useState(false)
@@ -69,7 +69,7 @@ export default function AudioTools() {
 
     const pickFile = async (multiple = false) => {
         const isTranscribe = activeTab === 'transcribe'
-        const filter = [{ name: isTranscribe ? '媒体文件' : '音频文件', extensions: isTranscribe ? ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'wma', 'mp4', 'mkv', 'avi', 'mov', 'wmv', 'flv', 'webm'] : ['mp3', 'wav', 'flac', 'aac', 'ogg', 'opus', 'wma', 'm4a', 'wv', 'aiff'] }]
+        const filter = [{ name: isTranscribe ? t('audioTools.filterMedia') : t('audioTools.filterAudio'), extensions: isTranscribe ? ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'wma', 'mp4', 'mkv', 'avi', 'mov', 'wmv', 'flv', 'webm'] : ['mp3', 'wav', 'flac', 'aac', 'ogg', 'opus', 'wma', 'm4a', 'wv', 'aiff'] }]
         const result = await open({ multiple, filters: filter })
         if (result) {
             const paths = Array.isArray(result) ? result : [result]
@@ -114,7 +114,7 @@ export default function AudioTools() {
                     break
                 }
                 case 'merge': {
-                    if (files.length < 2) { throw new Error('请至少选择2个音频文件') }
+                    if (files.length < 2) { setError(t('audioTools.errMergeMin')); setIsProcessing(false); return }
                     const out = await pickSave(files[0].name.split('.').pop() || 'mp3')
                     if (!out) { setIsProcessing(false); return }
                     res = await invoke<string>('merge_audio', {
@@ -145,7 +145,7 @@ export default function AudioTools() {
             }
             setResult(res)
         } catch (e: unknown) {
-            setError(typeof e === 'string' ? e : (e as Error).message || '处理失败')
+            setError(typeof e === 'string' ? e : (e as Error).message || t('audioTools.processFail'))
         } finally {
             setIsProcessing(false)
         }
@@ -156,9 +156,9 @@ export default function AudioTools() {
             <header className="px-6 py-4 border-b border-slate-200 bg-white flex items-center gap-4">
                 <button onClick={() => navigate('/')} className="flex items-center gap-2 p-2 hover:bg-slate-100 rounded-lg transition-colors">
                     <ArrowLeft size={20} className="text-slate-600" />
-                    <span className="font-medium text-slate-600">返回首页</span>
+                    <span className="font-medium text-slate-600">{t('common.backHome')}</span>
                 </button>
-                <h1 className="text-xl font-bold text-slate-800">音频与语音工具</h1>
+                <h1 className="text-xl font-bold text-slate-800">{t('audioTools.title')}</h1>
                 <span className="flex items-center gap-1 px-2 py-0.5 bg-rose-100 text-rose-700 text-xs rounded-full font-medium">
                     <MusicNote size={12} /> FFmpeg
                 </span>
@@ -188,7 +188,7 @@ export default function AudioTools() {
                     {activeTab === 'convert' && (
                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4 bg-white rounded-xl border border-slate-200 space-y-4">
                             <div>
-                                <h3 className="text-sm font-semibold text-slate-700 mb-2">目标格式</h3>
+                                <h3 className="text-sm font-semibold text-slate-700 mb-2">{t('audioTools.targetFormat')}</h3>
                                 <div className="flex flex-wrap gap-2">
                                     {formatOptions.convert.map(f => (
                                         <button key={f} onClick={() => setTargetFormat(f)}
@@ -199,12 +199,12 @@ export default function AudioTools() {
                             </div>
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="text-xs text-slate-500 block mb-1">比特率（留空自动）</label>
+                                    <label className="text-xs text-slate-500 block mb-1">{t('audioTools.bitrateLabel')}</label>
                                     <input type="text" value={bitrate} onChange={e => setBitrate(e.target.value)}
                                         className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-300" placeholder="192k" />
                                 </div>
                                 <div>
-                                    <label className="text-xs text-slate-500 block mb-1">采样率 Hz（留空自动）</label>
+                                    <label className="text-xs text-slate-500 block mb-1">{t('audioTools.sampleRateLabel')}</label>
                                     <input type="text" value={sampleRate} onChange={e => setSampleRate(e.target.value)}
                                         className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-rose-300" placeholder="44100" />
                                 </div>
@@ -215,7 +215,7 @@ export default function AudioTools() {
                     {/* Compress params */}
                     {activeTab === 'compress' && (
                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4 bg-white rounded-xl border border-slate-200">
-                            <label className="text-sm font-semibold text-slate-700 block mb-2">目标比特率</label>
+                            <label className="text-sm font-semibold text-slate-700 block mb-2">{t('audioTools.targetBitrate')}</label>
                             <div className="flex flex-wrap gap-2">
                                 {['128k', '192k', '256k', '320k'].map(rate => (
                                     <button key={rate} onClick={() => setBitrate(rate)}
@@ -230,12 +230,12 @@ export default function AudioTools() {
                     {activeTab === 'trim' && (
                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4 bg-white rounded-xl border border-slate-200 grid grid-cols-2 gap-4">
                             <div>
-                                <label className="text-xs text-slate-500 block mb-1">开始时间（留空=开头）</label>
+                                <label className="text-xs text-slate-500 block mb-1">{t('audioTools.startTimeLabel')}</label>
                                 <input type="text" value={startTime} onChange={e => setStartTime(e.target.value)}
                                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-rose-300" placeholder="00:30" />
                             </div>
                             <div>
-                                <label className="text-xs text-slate-500 block mb-1">持续时长（留空=到末尾）</label>
+                                <label className="text-xs text-slate-500 block mb-1">{t('audioTools.durationLabel')}</label>
                                 <input type="text" value={duration} onChange={e => setDuration(e.target.value)}
                                     className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-rose-300" placeholder="00:15" />
                             </div>
@@ -245,7 +245,7 @@ export default function AudioTools() {
                     {/* Merge: show multi-select hint */}
                     {activeTab === 'merge' && (
                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4 bg-white rounded-xl border border-slate-200">
-                            <p className="text-sm text-slate-500">请选择多个音频文件（至少2个），将按顺序拼接</p>
+                            <p className="text-sm text-slate-500">{t('audioTools.mergeHint')}</p>
                         </motion.div>
                     )}
 
@@ -253,16 +253,16 @@ export default function AudioTools() {
                     {activeTab === 'speed' && (
                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-4 bg-white rounded-xl border border-slate-200 space-y-4">
                             <div>
-                                <label className="text-sm font-semibold text-slate-700 block mb-2">速度: {speed}x</label>
+                                <label className="text-sm font-semibold text-slate-700 block mb-2">{t('audioTools.speedLabel', { value: speed })}</label>
                                 <input type="range" min="0.1" max="3" step="0.1" value={speed} onChange={e => setSpeed(Number(e.target.value))} className="w-full" />
                                 <div className="flex justify-between text-xs text-slate-400 mt-1">
-                                    <span>0.1x 慢速</span><span>1x 正常</span><span>3x 快速</span>
+                                    <span>{t('audioTools.speedSlow')}</span><span>{t('audioTools.speedNormal')}</span><span>{t('audioTools.speedFast')}</span>
                                 </div>
                             </div>
                             <label className="flex items-center gap-2 cursor-pointer">
                                 <input type="checkbox" checked={preservePitch} onChange={e => setPreservePitch(e.target.checked)}
                                     className="w-4 h-4 accent-rose-500" />
-                                <span className="text-sm text-slate-700">保持音调不变</span>
+                                <span className="text-sm text-slate-700">{t('audioTools.preservePitch')}</span>
                             </label>
                         </motion.div>
                     )}
@@ -273,11 +273,11 @@ export default function AudioTools() {
                     <motion.div layout className="p-4 bg-white rounded-xl border border-slate-200">
                         <div className="flex items-center justify-between mb-3">
                             <h3 className="text-sm font-semibold text-slate-700">
-                                {activeTab === 'merge' ? '选择音频文件（多选）' : activeTab === 'transcribe' ? '选择音频或视频文件' : '选择音频文件'}
+                                {activeTab === 'merge' ? t('audioTools.selectAudioMulti') : activeTab === 'transcribe' ? t('audioTools.selectMedia') : t('audioTools.selectAudio')}
                             </h3>
                             <button onClick={() => pickFile(activeTab === 'merge')}
                                 className="px-4 py-2 bg-rose-500 text-white text-sm rounded-lg hover:bg-rose-600 transition-colors">
-                                {activeTab === 'merge' ? '选择多个文件' : '选择文件'}
+                                {activeTab === 'merge' ? t('audioTools.selectMultiple') : t('common.selectFile')}
                             </button>
                         </div>
                         {files.length > 0 && (
@@ -286,7 +286,7 @@ export default function AudioTools() {
                                     <div key={f.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
                                         <span className="text-sm text-slate-700 truncate">{f.name}</span>
                                         {!isProcessing && (
-                                            <button onClick={() => setFiles(fs => fs.filter(x => x.id !== f.id))} className="text-slate-400 hover:text-red-500 text-xs">移除</button>
+                                            <button onClick={() => setFiles(fs => fs.filter(x => x.id !== f.id))} className="text-slate-400 hover:text-red-500 text-xs">{t('audioTools.remove')}</button>
                                         )}
                                     </div>
                                 ))}
@@ -297,7 +297,7 @@ export default function AudioTools() {
                     {/* 音频预览 */}
                     {files.length > 0 && (
                         <motion.div layout>
-                            <PreviewPanel title="音频预览">
+                            <PreviewPanel title={t('audioTools.preview')}>
                                 <MediaPreview filePath={files[0].path} fileName={files[0].name} type="audio" />
                             </PreviewPanel>
                         </motion.div>
@@ -310,8 +310,8 @@ export default function AudioTools() {
                                 : 'bg-rose-500 text-white hover:bg-rose-600 shadow-lg shadow-rose-200'
                             }`}>
                         {isProcessing ? (
-                            <span className="flex items-center justify-center gap-2"><Spinner size={18} className="animate-spin" />处理中...</span>
-                        ) : activeTab === 'info' ? '获取音频信息' : '开始处理'}
+                            <span className="flex items-center justify-center gap-2"><Spinner size={18} className="animate-spin" />{t('common.processing')}</span>
+                        ) : activeTab === 'info' ? t('audioTools.getInfo') : t('common.start')}
                     </button>
 
                     {/* Result */}

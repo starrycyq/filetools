@@ -50,19 +50,19 @@ export default function TextTools() {
   const [mergeFiles, setMergeFiles] = useState<string[]>([])
 
   const tools = [
-    { id: 'json' as ToolType, icon: Code, label: 'JSON 格式化', color: 'blue' },
-    { id: 'html' as ToolType, icon: FileText, label: 'HTML 格式化', color: 'orange' },
-    { id: 'markdown' as ToolType, icon: TextAlignLeft, label: 'Markdown 生成', color: 'purple' },
-    { id: 'format' as ToolType, icon: AlignLeft, label: '文本格式化', color: 'green' },
-    { id: 'csv' as ToolType, icon: FileCsv, label: 'CSV 处理', color: 'teal' },
-    { id: 'replace' as ToolType, icon: MagnifyingGlass, label: '批量替换', color: 'rose' },
-    { id: 'merge' as ToolType, icon: FileText, label: '文本合并', color: 'amber' },
-    { id: 'dedup' as ToolType, icon: Trash, label: '文本去重', color: 'red' },
-    { id: 'encoding' as ToolType, icon: Swap, label: '编码转换', color: 'indigo' },
-    { id: 'count' as ToolType, icon: TextAa, label: '字数统计', color: 'slate' },
-    { id: 'md2html' as ToolType, icon: Code, label: 'MD转HTML', color: 'blue' },
-    { id: 'html2md' as ToolType, icon: FileText, label: 'HTML转MD', color: 'orange' },
-    { id: 'ebook' as ToolType, icon: BookOpen, label: '电子书转换', color: 'teal' },
+    { id: 'json' as ToolType, icon: Code, label: t('textTools.tools.json'), color: 'blue' },
+    { id: 'html' as ToolType, icon: FileText, label: t('textTools.tools.html'), color: 'orange' },
+    { id: 'markdown' as ToolType, icon: TextAlignLeft, label: t('textTools.tools.markdown'), color: 'purple' },
+    { id: 'format' as ToolType, icon: AlignLeft, label: t('textTools.tools.format'), color: 'green' },
+    { id: 'csv' as ToolType, icon: FileCsv, label: t('textTools.tools.csv'), color: 'teal' },
+    { id: 'replace' as ToolType, icon: MagnifyingGlass, label: t('textTools.tools.replace'), color: 'rose' },
+    { id: 'merge' as ToolType, icon: FileText, label: t('textTools.tools.merge'), color: 'amber' },
+    { id: 'dedup' as ToolType, icon: Trash, label: t('textTools.tools.dedup'), color: 'red' },
+    { id: 'encoding' as ToolType, icon: Swap, label: t('textTools.tools.encoding'), color: 'indigo' },
+    { id: 'count' as ToolType, icon: TextAa, label: t('textTools.tools.count'), color: 'slate' },
+    { id: 'md2html' as ToolType, icon: Code, label: t('textTools.tools.md2html'), color: 'blue' },
+    { id: 'html2md' as ToolType, icon: FileText, label: t('textTools.tools.html2md'), color: 'orange' },
+    { id: 'ebook' as ToolType, icon: BookOpen, label: t('textTools.tools.ebook'), color: 'teal' },
   ]
 
   const selectInputFile = async () => {
@@ -85,7 +85,7 @@ export default function TextTools() {
       
       const selected = await open({
         filters: [{
-          name: '文本文件',
+          name: t('textTools.filterText'),
           extensions: extensions[activeTool]
         }]
       })
@@ -102,7 +102,7 @@ export default function TextTools() {
     try {
       const selected = await save({
         filters: [{
-          name: '输出文件',
+          name: t('textTools.filterOutput'),
           extensions: ['txt', 'json', 'html', 'md', 'epub', 'mobi', 'azw3', 'docx']
         }]
       })
@@ -119,7 +119,7 @@ export default function TextTools() {
       const selected = await open({
         multiple: true,
         filters: [{
-          name: '文本文件',
+          name: t('textTools.filterText'),
           extensions: ['txt', 'md', 'html', 'css', 'js', 'json', 'xml', 'csv']
         }]
       })
@@ -140,7 +140,7 @@ export default function TextTools() {
       const parsed = JSON.parse(inputText)
       setOutputText(JSON.stringify(parsed, null, 2))
     } catch (e: unknown) {
-      setOutputText(`错误: ${(e as Error).message}`)
+      setOutputText(t('textTools.errMsg', { msg: (e as Error).message }))
     }
   }
 
@@ -166,7 +166,7 @@ export default function TextTools() {
       
       setOutputText(result.trim())
     } catch (e: unknown) {
-      setOutputText(`错误: ${(e as Error).message}`)
+      setOutputText(t('textTools.errMsg', { msg: (e as Error).message }))
     }
   }
 
@@ -227,7 +227,7 @@ export default function TextTools() {
       markdown = markdown.replace(/\n{3,}/g, '\n\n').trim()
       setOutputText(markdown)
     } catch (e: unknown) {
-      setOutputText(`错误: ${(e as Error).message}`)
+      setOutputText(t('textTools.errMsg', { msg: (e as Error).message }))
     }
   }
 
@@ -241,7 +241,7 @@ export default function TextTools() {
       text = text.replace(/(^|[.!?]\s+)([a-z])/g, (_match, p1, p2) => p1 + p2.toUpperCase())
       setOutputText(text)
     } catch (e: unknown) {
-      setOutputText(`错误: ${(e as Error).message}`)
+      setOutputText(t('textTools.errMsg', { msg: (e as Error).message }))
     }
   }
 
@@ -253,7 +253,7 @@ export default function TextTools() {
         })
         setOutputText(result)
       } catch (e: unknown) {
-        setOutputText(`错误: ${e}`)
+        setOutputText(t('textTools.errMsg', { msg: e }))
       }
     } else if (inputText) {
       const text = inputText
@@ -263,14 +263,14 @@ export default function TextTools() {
       const chineseCharCount = (text.match(/[\u4e00-\u9fff]/g) || []).length
       
       setOutputText(
-        `字符数: ${charCount}\n` +
-        `单词数: ${wordCount}\n` +
-        `行数: ${lineCount}\n` +
-        `中文字数: ${chineseCharCount}\n` +
-        `字节数: ${new Blob([text]).size}`
+        `${t('textTools.countChars')}: ${charCount}\n` +
+        `${t('textTools.countWords')}: ${wordCount}\n` +
+        `${t('textTools.countLines')}: ${lineCount}\n` +
+        `${t('textTools.countChinese')}: ${chineseCharCount}\n` +
+        `${t('textTools.countBytes')}: ${new Blob([text]).size}`
       )
     } else {
-      setOutputText('请输入文本或选择文件')
+      setOutputText(t('textTools.errNoInput'))
     }
   }
 
@@ -307,7 +307,7 @@ export default function TextTools() {
             const lines = inputText.split('\n')
             const result = lines.map((line, i) => {
               const cols = line.split(delimiter)
-              return `行${i + 1}: ${cols.join(' | ')}`
+              return t('textTools.csvLine', { index: i + 1, text: cols.join(' | ') })
             }).join('\n')
             setOutputText(result)
           }
@@ -327,7 +327,7 @@ export default function TextTools() {
             const count = (inputText.match(regex) || []).length
             const newText = inputText.replace(regex, replaceText)
             setOutputText(newText)
-            setOutputText(prev => prev + `\n\n已替换 ${count} 处`)
+            setOutputText(prev => prev + `\n\n${t('textTools.replacedCount', { count })}`)
           }
           break
         case 'merge':
@@ -351,7 +351,7 @@ export default function TextTools() {
             const unique = [...new Set(lines)]
             const removed = lines.length - unique.length
             setOutputText(unique.join('\n'))
-            setOutputText(prev => prev + `\n\n已去除 ${removed} 行重复内容`)
+            setOutputText(prev => prev + `\n\n${t('textTools.dedupRemoved', { count: removed })}`)
           }
           break
         case 'encoding':
@@ -394,7 +394,7 @@ export default function TextTools() {
           break
       }
     } catch (e: unknown) {
-      setOutputText(`错误: ${e}`)
+      setOutputText(t('textTools.errMsg', { msg: e }))
     } finally {
       setProcessing(false)
     }
@@ -446,6 +446,19 @@ export default function TextTools() {
 
   const needsFileInput = ['csv', 'replace', 'merge', 'dedup', 'encoding', 'md2html', 'html2md', 'ebook'].includes(activeTool)
 
+  const outputIsError = outputText.startsWith(t('textTools.errPrefix'))
+
+  const inputPlaceholder =
+    activeTool === 'json'
+      ? t('textTools.phJson')
+      : activeTool === 'html'
+      ? t('textTools.phHtml')
+      : activeTool === 'markdown'
+      ? t('textTools.phMarkdown')
+      : activeTool === 'count'
+      ? t('textTools.phCount')
+      : t('textTools.phDefault')
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
       <header className="px-6 py-4 border-b border-slate-200 bg-white sticky top-0 z-10">
@@ -455,9 +468,9 @@ export default function TextTools() {
             className="flex items-center gap-2 text-slate-600 hover:text-slate-900 transition-colors"
           >
             <ArrowLeft size={20} />
-            <span className="font-medium">返回首页</span>
+            <span className="font-medium">{t('common.backHome')}</span>
           </button>
-          <h1 className="text-lg font-bold text-slate-800">文本与文档工具</h1>
+          <h1 className="text-lg font-bold text-slate-800">{t('textTools.title')}</h1>
           <div className="w-16"></div>
         </div>
       </header>
@@ -488,40 +501,40 @@ export default function TextTools() {
           {/* 工具说明 */}
           <div className="mb-6 p-4 bg-slate-50 rounded-xl">
             <h2 className="font-semibold text-slate-800 mb-2">
-              {tools.find(t => t.id === activeTool)?.label}
+              {tools.find(tool => tool.id === activeTool)?.label}
             </h2>
             <p className="text-sm text-slate-600">
-              {activeTool === 'json' && '格式化和美化 JSON 数据，使其更易读'}
-              {activeTool === 'html' && '格式化 HTML 代码，添加缩进和换行'}
-              {activeTool === 'markdown' && '将纯文本转换为格式化的 Markdown 文档'}
-              {activeTool === 'format' && '清理文本格式，修复标点符号和空格'}
-              {activeTool === 'csv' && '解析和处理 CSV 文件，查看表格数据'}
-              {activeTool === 'replace' && '批量查找和替换文本内容'}
-              {activeTool === 'merge' && '合并多个文本文件为一个文件'}
-              {activeTool === 'dedup' && '去除文本中的重复行'}
-              {activeTool === 'encoding' && '转换文件编码（UTF-8、GBK等）'}
-              {activeTool === 'count' && '统计文本的字数、字符数、行数等'}
-              {activeTool === 'md2html' && '将 Markdown 文件转换为 HTML'}
-              {activeTool === 'html2md' && '将 HTML 文件转换为 Markdown'}
-              {activeTool === 'ebook' && '电子书格式转换（EPUB/MOBI/AZW3/TXT）'}
+              {activeTool === 'json' && t('textTools.descs.json')}
+              {activeTool === 'html' && t('textTools.descs.html')}
+              {activeTool === 'markdown' && t('textTools.descs.markdown')}
+              {activeTool === 'format' && t('textTools.descs.format')}
+              {activeTool === 'csv' && t('textTools.descs.csv')}
+              {activeTool === 'replace' && t('textTools.descs.replace')}
+              {activeTool === 'merge' && t('textTools.descs.merge')}
+              {activeTool === 'dedup' && t('textTools.descs.dedup')}
+              {activeTool === 'encoding' && t('textTools.descs.encoding')}
+              {activeTool === 'count' && t('textTools.descs.count')}
+              {activeTool === 'md2html' && t('textTools.descs.md2html')}
+              {activeTool === 'html2md' && t('textTools.descs.html2md')}
+              {activeTool === 'ebook' && t('textTools.descs.ebook')}
             </p>
           </div>
 
           {/* 文件选择（需要文件输入的工具） */}
           {needsFileInput && (
             <div className="mb-6 p-6 bg-white rounded-2xl border border-slate-200">
-              <h3 className="font-semibold text-slate-800 mb-4">文件选择</h3>
+              <h3 className="font-semibold text-slate-800 mb-4">{t('textTools.fileSectionTitle')}</h3>
               
               {activeTool === 'merge' ? (
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <label className="block text-sm font-medium text-slate-700">要合并的文件</label>
+                    <label className="block text-sm font-medium text-slate-700">{t('textTools.mergeFilesLabel')}</label>
                     <button
                       onClick={addMergeFile}
                       className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700"
                     >
                       <FileText size={16} />
-                      添加文件
+                      {t('textTools.addFile')}
                     </button>
                   </div>
                   
@@ -530,7 +543,7 @@ export default function TextTools() {
                       <div key={index} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
                         <div className="flex items-center gap-2">
                           <FileText size={16} className="text-slate-400" />
-                          <span className="text-sm text-slate-700">{file.split(/[/\\\\]/).pop()}</span>
+                          <span className="text-sm text-slate-700">{file.split(/[/\\]/).pop()}</span>
                         </div>
                         <button
                           onClick={() => removeMergeFile(index)}
@@ -543,7 +556,7 @@ export default function TextTools() {
                     
                     {mergeFiles.length === 0 && (
                       <div className="p-4 border-2 border-dashed border-slate-300 rounded-xl text-center text-slate-500">
-                        点击"添加文件"按钮添加要合并的文件
+                        {t('textTools.mergeEmptyHint')}
                       </div>
                     )}
                   </div>
@@ -551,7 +564,7 @@ export default function TextTools() {
               ) : (
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">输入文件</label>
+                    <label className="block text-sm font-medium text-slate-700 mb-2">{t('textTools.inputFileLabel')}</label>
                     <button
                       onClick={selectInputFile}
                       className="w-full p-4 border-2 border-dashed border-slate-300 rounded-xl hover:border-blue-500 transition-colors text-left"
@@ -560,10 +573,10 @@ export default function TextTools() {
                         <FileText size={24} className="text-slate-400" />
                         <div>
                           <p className="font-medium text-slate-700">
-                            {inputFile ? inputFile.split(/[/\\\\]/).pop() : '选择文件'}
+                            {inputFile ? inputFile.split(/[/\\]/).pop() : t('common.selectFile')}
                           </p>
                           <p className="text-sm text-slate-500">
-                            {inputFile || '点击选择文件'}
+                            {inputFile || t('textTools.inputClickHint')}
                           </p>
                         </div>
                       </div>
@@ -575,7 +588,7 @@ export default function TextTools() {
               {/* 输出文件选择 */}
               {activeTool !== 'count' && (
                 <div className="mt-4">
-                  <label className="block text-sm font-medium text-slate-700 mb-2">输出文件</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">{t('textTools.outputFileLabel')}</label>
                   <button
                     onClick={selectOutputFile}
                     className="w-full p-4 border-2 border-dashed border-slate-300 rounded-xl hover:border-blue-500 transition-colors text-left"
@@ -584,10 +597,10 @@ export default function TextTools() {
                       <FileText size={24} className="text-slate-400" />
                       <div>
                         <p className="font-medium text-slate-700">
-                          {outputFile ? outputFile.split(/[/\\\\]/).pop() : '选择输出位置'}
+                          {outputFile ? outputFile.split(/[/\\]/).pop() : t('common.selectOutput')}
                         </p>
                         <p className="text-sm text-slate-500">
-                          {outputFile || '点击选择保存位置'}
+                          {outputFile || t('textTools.outputClickHint')}
                         </p>
                       </div>
                     </div>
@@ -600,16 +613,16 @@ export default function TextTools() {
           {/* 参数配置 */}
           {activeTool === 'csv' && (
             <div className="mb-6 p-4 bg-white rounded-xl border border-slate-200">
-              <label className="block text-sm font-medium text-slate-700 mb-2">分隔符</label>
+              <label className="block text-sm font-medium text-slate-700 mb-2">{t('textTools.delimiterLabel')}</label>
               <select
                 value={delimiter}
                 onChange={(e) => setDelimiter(e.target.value)}
                 className="w-full p-2 border border-slate-200 rounded-lg"
               >
-                <option value=",">逗号 (,)</option>
-                <option value="&#9;">制表符 (Tab)</option>
-                <option value=";">分号 (;)</option>
-                <option value="|">竖线 (|)</option>
+                <option value=",">{t('textTools.delimComma')}</option>
+                <option value="&#9;">{t('textTools.delimTab')}</option>
+                <option value=";">{t('textTools.delimSemicolon')}</option>
+                <option value="|">{t('textTools.delimPipe')}</option>
               </select>
             </div>
           )}
@@ -618,22 +631,22 @@ export default function TextTools() {
             <div className="mb-6 p-4 bg-white rounded-xl border border-slate-200">
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">查找内容</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">{t('textTools.findLabel')}</label>
                   <input
                     type="text"
                     value={findText}
                     onChange={(e) => setFindText(e.target.value)}
-                    placeholder="输入要查找的文本"
+                    placeholder={t('textTools.findPlaceholder')}
                     className="w-full p-2 border border-slate-200 rounded-lg"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">替换为</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">{t('textTools.replaceLabel')}</label>
                   <input
                     type="text"
                     value={replaceText}
                     onChange={(e) => setReplaceText(e.target.value)}
-                    placeholder="输入替换的文本"
+                    placeholder={t('textTools.replacePlaceholder')}
                     className="w-full p-2 border border-slate-200 rounded-lg"
                   />
                 </div>
@@ -645,7 +658,7 @@ export default function TextTools() {
             <div className="mb-6 p-4 bg-white rounded-xl border border-slate-200">
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">源编码</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">{t('textTools.fromEncodingLabel')}</label>
                   <select
                     value={fromEncoding}
                     onChange={(e) => setFromEncoding(e.target.value)}
@@ -663,7 +676,7 @@ export default function TextTools() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">目标编码</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-2">{t('textTools.toEncodingLabel')}</label>
                   <select
                     value={toEncoding}
                     onChange={(e) => setToEncoding(e.target.value)}
@@ -690,29 +703,19 @@ export default function TextTools() {
               {/* 输入区域 */}
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <label className="text-sm font-medium text-slate-700">输入内容</label>
+                  <label className="text-sm font-medium text-slate-700">{t('textTools.inputLabel')}</label>
                   <button
                     onClick={clearAll}
                     className="text-sm text-slate-500 hover:text-red-500 flex items-center gap-1"
                   >
                     <Trash size={14} />
-                    清空
+                    {t('common.clear')}
                   </button>
                 </div>
                 <textarea
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
-                  placeholder={
-                    activeTool === 'json' 
-                      ? '在此粘贴 JSON 数据...' 
-                      : activeTool === 'html'
-                      ? '在此粘贴 HTML 代码...'
-                      : activeTool === 'markdown'
-                      ? '在此粘贴要转换的文本...'
-                      : activeTool === 'count'
-                      ? '在此粘贴要统计的文本...'
-                      : '在此粘贴要处理的文本...'
-                  }
+                  placeholder={inputPlaceholder}
                   className="w-full h-80 p-4 border border-slate-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-sm"
                 />
               </div>
@@ -720,7 +723,7 @@ export default function TextTools() {
               {/* 输出区域 */}
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <label className="text-sm font-medium text-slate-700">输出结果</label>
+                  <label className="text-sm font-medium text-slate-700">{t('textTools.outputLabel')}</label>
                   <div className="flex items-center gap-2">
                     <AnimatePresence>
                       {copied && (
@@ -731,7 +734,7 @@ export default function TextTools() {
                           className="text-sm text-green-600 flex items-center gap-1"
                         >
                           <CheckCircle size={14} />
-                          已复制
+                          {t('textTools.copied')}
                         </motion.span>
                       )}
                     </AnimatePresence>
@@ -741,7 +744,7 @@ export default function TextTools() {
                       className="text-sm text-slate-500 hover:text-blue-500 flex items-center gap-1 disabled:opacity-50"
                     >
                       <Copy size={14} />
-                      复制
+                      {t('common.copy')}
                     </button>
                     <button
                       onClick={downloadText}
@@ -749,14 +752,14 @@ export default function TextTools() {
                       className="text-sm text-slate-500 hover:text-green-500 flex items-center gap-1 disabled:opacity-50"
                     >
                       <Download size={14} />
-                      下载
+                      {t('common.download')}
                     </button>
                   </div>
                 </div>
                 <textarea
                   value={outputText}
                   readOnly
-                  placeholder="处理结果将在此显示..."
+                  placeholder={t('textTools.outputPlaceholder')}
                   className="w-full h-80 p-4 border border-slate-200 rounded-xl resize-none bg-slate-50 font-mono text-sm"
                 />
               </div>
@@ -777,24 +780,24 @@ export default function TextTools() {
             {processing ? (
               <>
                 <Spinner size={20} className="animate-spin" />
-                处理中...
+                {t('common.processing')}
               </>
             ) : (
               <>
                 <FileText size={20} />
-                {activeTool === 'json' && '格式化 JSON'}
-                {activeTool === 'html' && '格式化 HTML'}
-                {activeTool === 'markdown' && '生成 Markdown'}
-                {activeTool === 'format' && '格式化文本'}
-                {activeTool === 'csv' && '解析 CSV'}
-                {activeTool === 'replace' && '批量替换'}
-                {activeTool === 'merge' && '合并文件'}
-                {activeTool === 'dedup' && '去除重复'}
-                {activeTool === 'encoding' && '转换编码'}
-                {activeTool === 'md2html' && '转换 MD→HTML'}
-                {activeTool === 'html2md' && '转换 HTML→MD'}
-                {activeTool === 'ebook' && '转换电子书'}
-                {activeTool === 'count' && '统计字数'}
+                {activeTool === 'json' && t('textTools.actions.json')}
+                {activeTool === 'html' && t('textTools.actions.html')}
+                {activeTool === 'markdown' && t('textTools.actions.markdown')}
+                {activeTool === 'format' && t('textTools.actions.format')}
+                {activeTool === 'csv' && t('textTools.actions.csv')}
+                {activeTool === 'replace' && t('textTools.actions.replace')}
+                {activeTool === 'merge' && t('textTools.actions.merge')}
+                {activeTool === 'dedup' && t('textTools.actions.dedup')}
+                {activeTool === 'encoding' && t('textTools.actions.encoding')}
+                {activeTool === 'md2html' && t('textTools.actions.md2html')}
+                {activeTool === 'html2md' && t('textTools.actions.html2md')}
+                {activeTool === 'ebook' && t('textTools.actions.ebook')}
+                {activeTool === 'count' && t('textTools.actions.count')}
               </>
             )}
           </button>
@@ -805,13 +808,13 @@ export default function TextTools() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               className={`mt-6 p-4 rounded-xl ${
-                outputText.startsWith('错误') 
+                outputIsError 
                   ? 'bg-red-50 border border-red-200 text-red-700'
                   : 'bg-green-50 border border-green-200 text-green-700'
               }`}
             >
               <div className="flex items-center gap-2">
-                {outputText.startsWith('错误') ? (
+                {outputIsError ? (
                   <Trash size={20} />
                 ) : (
                   <CheckCircle size={20} />
@@ -823,28 +826,28 @@ export default function TextTools() {
 
           {/* 使用说明 */}
           <div className="mt-8 p-6 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-2xl border border-blue-200">
-            <h3 className="font-semibold text-slate-800 mb-4">功能说明</h3>
+            <h3 className="font-semibold text-slate-800 mb-4">{t('textTools.guideTitle')}</h3>
             <div className="grid md:grid-cols-2 gap-6">
               <div>
-                <h4 className="text-sm font-medium text-slate-700 mb-2">在线处理（直接输入文本）</h4>
+                <h4 className="text-sm font-medium text-slate-700 mb-2">{t('textTools.guideOnlineTitle')}</h4>
                 <ul className="text-sm text-slate-600 space-y-1">
-                  <li>• JSON 格式化</li>
-                  <li>• HTML 格式化</li>
-                  <li>• Markdown 生成</li>
-                  <li>• 文本格式化</li>
-                  <li>• 字数统计</li>
-                  <li>• 批量替换（支持文本输入）</li>
-                  <li>• 文本去重（支持文本输入）</li>
+                  <li>• {t('textTools.guideOnline1')}</li>
+                  <li>• {t('textTools.guideOnline2')}</li>
+                  <li>• {t('textTools.guideOnline3')}</li>
+                  <li>• {t('textTools.guideOnline4')}</li>
+                  <li>• {t('textTools.guideOnline5')}</li>
+                  <li>• {t('textTools.guideOnline6')}</li>
+                  <li>• {t('textTools.guideOnline7')}</li>
                 </ul>
               </div>
               <div>
-                <h4 className="text-sm font-medium text-slate-700 mb-2">文件处理（需要选择文件）</h4>
+                <h4 className="text-sm font-medium text-slate-700 mb-2">{t('textTools.guideFileTitle')}</h4>
                 <ul className="text-sm text-slate-600 space-y-1">
-                  <li>• CSV 处理</li>
-                  <li>• 批量替换</li>
-                  <li>• 文本合并</li>
-                  <li>• 文本去重</li>
-                  <li>• 编码转换</li>
+                  <li>• {t('textTools.guideFile1')}</li>
+                  <li>• {t('textTools.guideFile2')}</li>
+                  <li>• {t('textTools.guideFile3')}</li>
+                  <li>• {t('textTools.guideFile4')}</li>
+                  <li>• {t('textTools.guideFile5')}</li>
                 </ul>
               </div>
             </div>

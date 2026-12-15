@@ -31,6 +31,7 @@ interface FileItem {
 
 function FileTools() {
     const navigate = useNavigate()
+    const { t } = useTranslation()
     const [files, setFiles] = useState<FileItem[]>([])
     const [isProcessing, setIsProcessing] = useState(false)
     const [result, setResult] = useState<string | null>(null)
@@ -51,7 +52,7 @@ function FileTools() {
             const selected = await open({
                 multiple: true,
                 filters: [{
-                    name: '文件',
+                    name: t('fileTools.filterFile'),
                     extensions: ['*']
                 }]
             })
@@ -82,7 +83,7 @@ function FileTools() {
 
     const handleRename = async () => {
         if (files.length === 0) {
-            setError('请至少选择一个文件')
+            setError(t('fileTools.errNoFile'))
             return
         }
 
@@ -102,7 +103,7 @@ function FileTools() {
             })
             setResult(response)
         } catch (err: unknown) {
-            setError(`重命名失败: ${err}`)
+            setError(t('fileTools.errRename', { msg: err }))
         } finally {
             setIsProcessing(false)
         }
@@ -110,7 +111,7 @@ function FileTools() {
 
     const handleHash = async () => {
         if (files.length === 0) {
-            setError('请至少选择一个文件')
+            setError(t('fileTools.errNoFile'))
             return
         }
 
@@ -125,9 +126,9 @@ function FileTools() {
                 algorithm: hashAlgorithm
             })
             setHashResult(response)
-            setResult('哈希计算完成')
+            setResult(t('fileTools.hashDone'))
         } catch (err: unknown) {
-            setError(`计算失败: ${err}`)
+            setError(t('fileTools.errCalc', { msg: err }))
         } finally {
             setIsProcessing(false)
         }
@@ -135,7 +136,7 @@ function FileTools() {
 
     const handleFindDuplicates = async () => {
         if (!dir1) {
-            setError('请选择目录')
+            setError(t('fileTools.errNoDir'))
             return
         }
 
@@ -149,7 +150,7 @@ function FileTools() {
             })
             setResult(response)
         } catch (err: unknown) {
-            setError(`查找失败: ${err}`)
+            setError(t('fileTools.errFind', { msg: err }))
         } finally {
             setIsProcessing(false)
         }
@@ -157,7 +158,7 @@ function FileTools() {
 
     const handleOrganize = async () => {
         if (!dir1) {
-            setError('请选择目录')
+            setError(t('fileTools.errNoDir'))
             return
         }
 
@@ -173,7 +174,7 @@ function FileTools() {
             })
             setResult(response)
         } catch (err: unknown) {
-            setError(`整理失败: ${err}`)
+            setError(t('fileTools.errOrganize', { msg: err }))
         } finally {
             setIsProcessing(false)
         }
@@ -181,7 +182,7 @@ function FileTools() {
 
     const handleListFiles = async () => {
         if (!dir1) {
-            setError('请选择目录')
+            setError(t('fileTools.errNoDir'))
             return
         }
 
@@ -195,7 +196,7 @@ function FileTools() {
             })
             setResult(response)
         } catch (err: unknown) {
-            setError(`获取列表失败: ${err}`)
+            setError(t('fileTools.errList', { msg: err }))
         } finally {
             setIsProcessing(false)
         }
@@ -203,12 +204,12 @@ function FileTools() {
 
     const handleSearchFiles = async () => {
         if (!dir1) {
-            setError('请选择目录')
+            setError(t('fileTools.errNoDir'))
             return
         }
 
         if (!searchPattern) {
-            setError('请输入搜索关键词')
+            setError(t('fileTools.errNoKeyword'))
             return
         }
 
@@ -223,7 +224,7 @@ function FileTools() {
             })
             setResult(response)
         } catch (err: unknown) {
-            setError(`搜索失败: ${err}`)
+            setError(t('fileTools.errSearch', { msg: err }))
         } finally {
             setIsProcessing(false)
         }
@@ -231,7 +232,7 @@ function FileTools() {
 
     const handleCompareFolders = async () => {
         if (!dir1 || !dir2) {
-            setError('请输入两个目录路径')
+            setError(t('fileTools.errTwoDirs'))
             return
         }
 
@@ -246,7 +247,7 @@ function FileTools() {
             })
             setResult(response)
         } catch (err: unknown) {
-            setError(`对比失败: ${err}`)
+            setError(t('fileTools.errCompare', { msg: err }))
         } finally {
             setIsProcessing(false)
         }
@@ -254,7 +255,7 @@ function FileTools() {
 
     const handleSyncFolders = async () => {
         if (!dir1 || !dir2) {
-            setError('请输入源目录和目标目录路径')
+            setError(t('fileTools.errSourceTarget'))
             return
         }
 
@@ -270,7 +271,7 @@ function FileTools() {
             })
             setResult(response)
         } catch (err: unknown) {
-            setError(`同步失败: ${err}`)
+            setError(t('fileTools.errSync', { msg: err }))
         } finally {
             setIsProcessing(false)
         }
@@ -278,12 +279,12 @@ function FileTools() {
 
     const handleSearchContent = async () => {
         if (!dir1) {
-            setError('请选择目录')
+            setError(t('fileTools.errNoDir'))
             return
         }
 
         if (!contentPattern) {
-            setError('请输入搜索内容')
+            setError(t('fileTools.errNoContent'))
             return
         }
 
@@ -298,7 +299,7 @@ function FileTools() {
             })
             setResult(response)
         } catch (err: unknown) {
-            setError(`搜索失败: ${err}`)
+            setError(t('fileTools.errSearch', { msg: err }))
         } finally {
             setIsProcessing(false)
         }
@@ -306,7 +307,7 @@ function FileTools() {
 
     const handleFolderSize = async () => {
         if (!dir1) {
-            setError('请选择目录')
+            setError(t('fileTools.errNoDir'))
             return
         }
 
@@ -320,7 +321,7 @@ function FileTools() {
             })
             setResult(response)
         } catch (err: unknown) {
-            setError(`计算失败: ${err}`)
+            setError(t('fileTools.errCalc', { msg: err }))
         } finally {
             setIsProcessing(false)
         }
@@ -361,29 +362,29 @@ function FileTools() {
     }
 
     const tabs = [
-        { id: 'rename', label: '批量重命名', icon: TextAa },
-        { id: 'hash', label: '文件哈希', icon: Hash },
-        { id: 'duplicates', label: '重复文件', icon: MagnifyingGlass },
-        { id: 'organize', label: '文件分类', icon: FolderOpen },
-        { id: 'list', label: '文件列表', icon: List },
-        { id: 'search', label: '文件搜索', icon: MagnifyingGlass },
-        { id: 'compare', label: '文件夹对比', icon: ArrowsLeftRight },
-        { id: 'sync', label: '文件夹同步', icon: Folder },
-        { id: 'content', label: '内容搜索', icon: MagnifyingGlass },
-        { id: 'folder_size', label: '文件夹大小与统计', icon: ChartBar },
+        { id: 'rename', label: t('fileTools.tabs.rename'), icon: TextAa },
+        { id: 'hash', label: t('fileTools.tabs.hash'), icon: Hash },
+        { id: 'duplicates', label: t('fileTools.tabs.duplicates'), icon: MagnifyingGlass },
+        { id: 'organize', label: t('fileTools.tabs.organize'), icon: FolderOpen },
+        { id: 'list', label: t('fileTools.tabs.list'), icon: List },
+        { id: 'search', label: t('fileTools.tabs.search'), icon: MagnifyingGlass },
+        { id: 'compare', label: t('fileTools.tabs.compare'), icon: ArrowsLeftRight },
+        { id: 'sync', label: t('fileTools.tabs.sync'), icon: Folder },
+        { id: 'content', label: t('fileTools.tabs.content'), icon: MagnifyingGlass },
+        { id: 'folder_size', label: t('fileTools.tabs.folderSize'), icon: ChartBar },
     ] as const
 
     const tabConfig: Record<string, { handler: () => void; needsFile: boolean; needsDir2: boolean; label: string }> = {
-        rename:      { handler: handleRename,          needsFile: true,  needsDir2: false, label: '开始重命名' },
-        hash:        { handler: handleHash,            needsFile: true,  needsDir2: false, label: '计算哈希' },
-        duplicates:  { handler: handleFindDuplicates,  needsFile: false, needsDir2: false, label: '查找重复' },
-        organize:    { handler: handleOrganize,        needsFile: false, needsDir2: false, label: '开始整理' },
-        list:        { handler: handleListFiles,       needsFile: false, needsDir2: false, label: '获取列表' },
-        search:      { handler: handleSearchFiles,     needsFile: false, needsDir2: false, label: '开始搜索' },
-        compare:     { handler: handleCompareFolders,  needsFile: false, needsDir2: true,  label: '开始对比' },
-        sync:        { handler: handleSyncFolders,     needsFile: false, needsDir2: true,  label: '开始同步' },
-        content:     { handler: handleSearchContent,   needsFile: false, needsDir2: false, label: '搜索内容' },
-        folder_size: { handler: handleFolderSize,      needsFile: false, needsDir2: false, label: '计算大小' },
+        rename:      { handler: handleRename,          needsFile: true,  needsDir2: false, label: t('fileTools.actions.rename') },
+        hash:        { handler: handleHash,            needsFile: true,  needsDir2: false, label: t('fileTools.actions.hash') },
+        duplicates:  { handler: handleFindDuplicates,  needsFile: false, needsDir2: false, label: t('fileTools.actions.duplicates') },
+        organize:    { handler: handleOrganize,        needsFile: false, needsDir2: false, label: t('fileTools.actions.organize') },
+        list:        { handler: handleListFiles,       needsFile: false, needsDir2: false, label: t('fileTools.actions.list') },
+        search:      { handler: handleSearchFiles,     needsFile: false, needsDir2: false, label: t('fileTools.actions.search') },
+        compare:     { handler: handleCompareFolders,  needsFile: false, needsDir2: true,  label: t('fileTools.actions.compare') },
+        sync:        { handler: handleSyncFolders,     needsFile: false, needsDir2: true,  label: t('fileTools.actions.sync') },
+        content:     { handler: handleSearchContent,   needsFile: false, needsDir2: false, label: t('fileTools.actions.content') },
+        folder_size: { handler: handleFolderSize,      needsFile: false, needsDir2: false, label: t('fileTools.actions.folderSize') },
     }
 
     const currentTab = tabConfig[activeTab] || tabConfig.folder_size
@@ -400,7 +401,7 @@ function FileTools() {
                     <div className="flex items-center gap-4 mb-6">
                         <button onClick={() => navigate('/')} className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-800">
                             <ArrowLeft size={20} />
-                            返回首页
+                            {t('common.backHome')}
                         </button>
                     </div>
 
@@ -410,8 +411,8 @@ function FileTools() {
                                 <Files weight="fill" size={28} className="text-white" />
                             </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-slate-800">文件与文件夹管理</h1>
-                                <p className="text-slate-500">批量重命名、文件哈希校验、重复文件查找、文件分类、文件夹对比、同步、ZIP压缩</p>
+                                <h1 className="text-2xl font-bold text-slate-800">{t('fileTools.title')}</h1>
+                                <p className="text-slate-500">{t('fileTools.subtitle')}</p>
                             </div>
                         </div>
                     </motion.div>
@@ -443,13 +444,13 @@ function FileTools() {
                                         className="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center cursor-pointer hover:border-green-400 hover:bg-green-50/50 transition-all mb-6"
                                     >
                                         <Upload size={40} className="mx-auto text-slate-400 mb-3" />
-                                        <h3 className="text-lg font-medium text-slate-700 mb-1">点击选择文件</h3>
-                                        <p className="text-sm text-slate-500">支持多选</p>
+                                        <h3 className="text-lg font-medium text-slate-700 mb-1">{t('fileTools.selectFileTitle')}</h3>
+                                        <p className="text-sm text-slate-500">{t('fileTools.multiSelect')}</p>
                                     </div>
 
                                     {files.length > 0 && (
                                         <div className="mb-6">
-                                            <h3 className="text-sm font-medium text-slate-700 mb-3">已选择的文件 ({files.length})</h3>
+                                            <h3 className="text-sm font-medium text-slate-700 mb-3">{t('fileTools.selectedFiles', { count: files.length })}</h3>
                                             <div className="space-y-2 max-h-64 overflow-y-auto">
                                                 {files.map((file, index) => (
                                                     <motion.div
@@ -484,7 +485,7 @@ function FileTools() {
                                 <>
                                     <div className="mb-6">
                                         <label className="block text-sm font-medium text-slate-700 mb-2">
-                                            {activeTab === 'compare' ? '目录1' : '源目录'}
+                                            {activeTab === 'compare' ? t('fileTools.dir1Label') : t('fileTools.sourceDirLabel')}
                                         </label>
                                         <button
                                             onClick={selectDir1}
@@ -494,10 +495,10 @@ function FileTools() {
                                                 <FolderOpen size={24} className="text-slate-400" />
                                                 <div>
                                                     <p className="font-medium text-slate-700">
-                                                        {dir1 ? dir1.split(/[/\\\\]/).pop() : '选择目录'}
+                                                        {dir1 ? dir1.split(/[/\\]/).pop() : t('fileTools.selectDir')}
                                                     </p>
                                                     <p className="text-sm text-slate-500">
-                                                        {dir1 || '点击选择'}
+                                                        {dir1 || t('fileTools.clickToSelect')}
                                                     </p>
                                                 </div>
                                             </div>
@@ -506,7 +507,7 @@ function FileTools() {
 
                                     <div className="mb-6">
                                         <label className="block text-sm font-medium text-slate-700 mb-2">
-                                            {activeTab === 'compare' ? '目录2' : '目标目录'}
+                                            {activeTab === 'compare' ? t('fileTools.dir2Label') : t('fileTools.targetDirLabel')}
                                         </label>
                                         <button
                                             onClick={selectDir2}
@@ -516,10 +517,10 @@ function FileTools() {
                                                 <FolderOpen size={24} className="text-slate-400" />
                                                 <div>
                                                     <p className="font-medium text-slate-700">
-                                                        {dir2 ? dir2.split(/[/\\\\]/).pop() : '选择目录'}
+                                                        {dir2 ? dir2.split(/[/\\]/).pop() : t('fileTools.selectDir')}
                                                     </p>
                                                     <p className="text-sm text-slate-500">
-                                                        {dir2 || '点击选择'}
+                                                        {dir2 || t('fileTools.clickToSelect')}
                                                     </p>
                                                 </div>
                                             </div>
@@ -529,7 +530,7 @@ function FileTools() {
                             ) : (
                                 <>
                                     <div className="mb-6">
-                                        <label className="block text-sm font-medium text-slate-700 mb-2">目录路径</label>
+                                        <label className="block text-sm font-medium text-slate-700 mb-2">{t('fileTools.dirPathLabel')}</label>
                                         <button
                                             onClick={selectDir1}
                                             className="w-full p-4 border-2 border-dashed border-slate-300 rounded-xl hover:border-green-400 transition-colors text-left"
@@ -538,10 +539,10 @@ function FileTools() {
                                                 <FolderOpen size={24} className="text-slate-400" />
                                                 <div>
                                                     <p className="font-medium text-slate-700">
-                                                        {dir1 ? dir1.split(/[/\\\\]/).pop() : '选择目录'}
+                                                        {dir1 ? dir1.split(/[/\\]/).pop() : t('fileTools.selectDir')}
                                                     </p>
                                                     <p className="text-sm text-slate-500">
-                                                        {dir1 || '点击选择'}
+                                                        {dir1 || t('fileTools.clickToSelect')}
                                                     </p>
                                                 </div>
                                             </div>
@@ -550,29 +551,29 @@ function FileTools() {
 
                                     {activeTab === 'search' && (
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">搜索关键词</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('fileTools.searchKeywordLabel')}</label>
                                             <input
                                                 type="text"
                                                 value={searchPattern}
                                                 onChange={(e) => setSearchPattern(e.target.value)}
-                                                placeholder="输入文件名关键词"
+                                                placeholder={t('fileTools.searchPlaceholder')}
                                                 className="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500"
                                             />
-                                            <p className="text-xs text-slate-500 mt-1">支持模糊搜索文件名</p>
+                                            <p className="text-xs text-slate-500 mt-1">{t('fileTools.searchHint')}</p>
                                         </div>
                                     )}
 
                                     {activeTab === 'content' && (
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">搜索内容</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('fileTools.contentLabel')}</label>
                                             <input
                                                 type="text"
                                                 value={contentPattern}
                                                 onChange={(e) => setContentPattern(e.target.value)}
-                                                placeholder="输入要搜索的文本内容"
+                                                placeholder={t('fileTools.contentPlaceholder')}
                                                 className="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500"
                                             />
-                                            <p className="text-xs text-slate-500 mt-1">在文件内容中搜索文本</p>
+                                            <p className="text-xs text-slate-500 mt-1">{t('fileTools.contentHint')}</p>
                                         </div>
                                     )}
                                 </>
@@ -583,20 +584,20 @@ function FileTools() {
                             <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
                                 {activeTab === 'rename' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">重命名设置</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('fileTools.renameTitle')}</h3>
                                         <div className="mb-4">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">命名模式</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('fileTools.patternLabel')}</label>
                                             <input
                                                 type="text"
                                                 value={pattern}
                                                 onChange={(e) => setPattern(e.target.value)}
-                                                placeholder="例如: file_{n}, photo_{name}"
+                                                placeholder={t('fileTools.patternPlaceholder')}
                                                 className="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500"
                                             />
-                                            <p className="text-xs text-slate-500 mt-1">{"{n} = 序号, {name} = 原文件名"}</p>
+                                            <p className="text-xs text-slate-500 mt-1">{t('fileTools.patternHint')}</p>
                                         </div>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">起始序号</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('fileTools.startNumberLabel')}</label>
                                             <input
                                                 type="number"
                                                 value={startNumber}
@@ -609,9 +610,9 @@ function FileTools() {
 
                                 {activeTab === 'hash' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">哈希校验</h3>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('fileTools.hashTitle')}</h3>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">算法</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('fileTools.algorithmLabel')}</label>
                                             <select
                                                 value={hashAlgorithm}
                                                 onChange={(e) => setHashAlgorithm(e.target.value)}
@@ -623,7 +624,7 @@ function FileTools() {
                                         </div>
                                         {hashResult && (
                                             <div className="mb-6 p-4 bg-slate-50 rounded-lg">
-                                                <p className="text-sm font-medium text-slate-700 mb-2">计算结果:</p>
+                                                <p className="text-sm font-medium text-slate-700 mb-2">{t('fileTools.hashResultLabel')}</p>
                                                 <code className="text-xs text-green-600 break-all">{hashResult}</code>
                                             </div>
                                         )}
@@ -632,24 +633,24 @@ function FileTools() {
 
                                 {activeTab === 'duplicates' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">查找重复文件</h3>
-                                        <p className="text-sm text-slate-500 mb-6">扫描指定目录，查找内容完全相同的重复文件</p>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('fileTools.duplicatesTitle')}</h3>
+                                        <p className="text-sm text-slate-500 mb-6">{t('fileTools.duplicatesDesc')}</p>
                                     </>
                                 )}
 
                                 {activeTab === 'organize' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">文件分类整理</h3>
-                                        <p className="text-sm text-slate-500 mb-6">按文件类型自动分类整理到不同文件夹</p>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('fileTools.organizeTitle')}</h3>
+                                        <p className="text-sm text-slate-500 mb-6">{t('fileTools.organizeDesc')}</p>
                                         <div className="mb-6">
-                                            <p className="text-sm text-slate-700 mb-2">分类规则：</p>
+                                            <p className="text-sm text-slate-700 mb-2">{t('fileTools.organizeRules')}</p>
                                             <ul className="text-xs text-slate-500 space-y-1">
-                                                <li>• 图片：jpg, png, gif, bmp, webp</li>
-                                                <li>• 文档：pdf, doc, docx, xls, xlsx, ppt, pptx</li>
-                                                <li>• 音频：mp3, wav, flac, aac</li>
-                                                <li>• 视频：mp4, avi, mkv, mov</li>
-                                                <li>• 压缩包：zip, rar, 7z, tar, gz</li>
-                                                <li>• 其他：exe, txt, md, log 等</li>
+                                                <li>• {t('fileTools.organizeRuleImage')}</li>
+                                                <li>• {t('fileTools.organizeRuleDoc')}</li>
+                                                <li>• {t('fileTools.organizeRuleAudio')}</li>
+                                                <li>• {t('fileTools.organizeRuleVideo')}</li>
+                                                <li>• {t('fileTools.organizeRuleArchive')}</li>
+                                                <li>• {t('fileTools.organizeRuleOther')}</li>
                                             </ul>
                                         </div>
                                     </>
@@ -657,38 +658,38 @@ function FileTools() {
 
                                 {activeTab === 'list' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">文件列表</h3>
-                                        <p className="text-sm text-slate-500 mb-6">获取指定目录下的所有文件和文件夹列表</p>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('fileTools.listTitle')}</h3>
+                                        <p className="text-sm text-slate-500 mb-6">{t('fileTools.listDesc')}</p>
                                     </>
                                 )}
 
                                 {activeTab === 'search' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">文件搜索</h3>
-                                        <p className="text-sm text-slate-500 mb-6">在指定目录中搜索包含关键词的文件</p>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('fileTools.searchTitle')}</h3>
+                                        <p className="text-sm text-slate-500 mb-6">{t('fileTools.searchDesc')}</p>
                                     </>
                                 )}
 
                                 {activeTab === 'compare' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">文件夹对比</h3>
-                                        <p className="text-sm text-slate-500 mb-6">对比两个文件夹的差异，找出不同之处</p>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('fileTools.compareTitle')}</h3>
+                                        <p className="text-sm text-slate-500 mb-6">{t('fileTools.compareDesc')}</p>
                                     </>
                                 )}
 
                                 {activeTab === 'sync' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">文件夹同步</h3>
-                                        <p className="text-sm text-slate-500 mb-6">将源目录同步到目标目录</p>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('fileTools.syncTitle')}</h3>
+                                        <p className="text-sm text-slate-500 mb-6">{t('fileTools.syncDesc')}</p>
                                         <div className="mb-6">
-                                            <label className="block text-sm font-medium text-slate-700 mb-2">同步模式</label>
+                                            <label className="block text-sm font-medium text-slate-700 mb-2">{t('fileTools.syncModeLabel')}</label>
                                             <select
                                                 value={syncMode}
                                                 onChange={(e) => setSyncMode(e.target.value)}
                                                 className="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500"
                                             >
-                                                <option value="copy">单向复制（更新较新的文件）</option>
-                                                <option value="mirror">镜像同步（完全一致）</option>
+                                                <option value="copy">{t('fileTools.syncModeCopy')}</option>
+                                                <option value="mirror">{t('fileTools.syncModeMirror')}</option>
                                             </select>
                                         </div>
                                     </>
@@ -696,25 +697,25 @@ function FileTools() {
 
                                 {activeTab === 'content' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">文件内容搜索</h3>
-                                        <p className="text-sm text-slate-500 mb-6">在文件内容中搜索指定文本，显示匹配的文件和行号</p>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('fileTools.contentTitle')}</h3>
+                                        <p className="text-sm text-slate-500 mb-6">{t('fileTools.contentDesc')}</p>
                                     </>
                                 )}
 
 
                                 {activeTab === 'folder_size' && (
                                     <>
-                                        <h3 className="text-lg font-medium text-slate-800 mb-4">文件夹大小与统计</h3>
-                                        <p className="text-sm text-slate-500 mb-6">计算文件夹的总大小、文件数量、目录数量和类型分布</p>
+                                        <h3 className="text-lg font-medium text-slate-800 mb-4">{t('fileTools.folderSizeTitle')}</h3>
+                                        <p className="text-sm text-slate-500 mb-6">{t('fileTools.folderSizeDesc')}</p>
                                     </>
                                 )}
 
                                 <div className="flex items-center justify-between">
                                     <div className="text-sm text-slate-500">
                                         {activeTab === 'rename' || activeTab === 'hash' ? (
-                                            files.length > 0 ? <span>已选择 {files.length} 个文件</span> : <span>请选择文件</span>
+                                            files.length > 0 ? <span>{t('fileTools.fileCount', { count: files.length })}</span> : <span>{t('common.noFile')}</span>
                                         ) : (
-                                            dir1 ? <span>已选择</span> : <span>请选择路径</span>
+                                            dir1 ? <span>{t('fileTools.dirSelected')}</span> : <span>{t('fileTools.noDirSelected')}</span>
                                         )}
                                     </div>
                                     <button
@@ -729,7 +730,7 @@ function FileTools() {
                                         {isProcessing ? (
                                             <>
                                                 <Spinner size={18} className="animate-spin" />
-                                                处理中...
+                                                {t('common.processing')}
                                             </>
                                         ) : (
                                             <>
@@ -765,11 +766,11 @@ function FileTools() {
                         <div className="flex flex-wrap justify-center gap-4 text-sm text-slate-600">
                             <span className="flex items-center gap-2">
                                 <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                                100% 本地处理
+                                {t('fileTools.localProcessing')}
                             </span>
                             <span className="flex items-center gap-2">
                                 <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-                                文件不上传服务器
+                                {t('fileTools.noUpload')}
                             </span>
                         </div>
                     </motion.div>

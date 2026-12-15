@@ -58,22 +58,22 @@ export default function VideoTools() {
     const [videoInfo, setVideoInfo] = useState<string | null>(null)
 
     const tools = [
-        { id: 'compress' as ToolType, icon: VideoCamera, label: '视频压缩', color: 'rose' },
-        { id: 'convert' as ToolType, icon: FilmStrip, label: '格式转换', color: 'blue' },
-        { id: 'gif' as ToolType, icon: Gif, label: '视频转GIF', color: 'purple' },
-        { id: 'segment' as ToolType, icon: Scissors, label: '截取片段', color: 'orange' },
-        { id: 'audio' as ToolType, icon: MusicNote, label: '提取音频', color: 'green' },
-        { id: 'merge' as ToolType, icon: GitMerge, label: '视频合并', color: 'cyan' },
-        { id: 'burn_subtitle' as ToolType, icon: Subtitles, label: '字幕烧录', color: 'amber' },
-        { id: 'add_mask' as ToolType, icon: Square, label: '添加蒙版', color: 'slate' },
-        { id: 'videoinfo' as ToolType, icon: Info, label: '视频信息', color: 'indigo' },
+        { id: 'compress' as ToolType, icon: VideoCamera, label: t('videoTools.tabs.compress'), color: 'rose' },
+        { id: 'convert' as ToolType, icon: FilmStrip, label: t('videoTools.tabs.convert'), color: 'blue' },
+        { id: 'gif' as ToolType, icon: Gif, label: t('videoTools.tabs.gif'), color: 'purple' },
+        { id: 'segment' as ToolType, icon: Scissors, label: t('videoTools.tabs.segment'), color: 'orange' },
+        { id: 'audio' as ToolType, icon: MusicNote, label: t('videoTools.tabs.audio'), color: 'green' },
+        { id: 'merge' as ToolType, icon: GitMerge, label: t('videoTools.tabs.merge'), color: 'cyan' },
+        { id: 'burn_subtitle' as ToolType, icon: Subtitles, label: t('videoTools.tabs.burnSubtitle'), color: 'amber' },
+        { id: 'add_mask' as ToolType, icon: Square, label: t('videoTools.tabs.addMask'), color: 'slate' },
+        { id: 'videoinfo' as ToolType, icon: Info, label: t('videoTools.tabs.videoinfo'), color: 'indigo' },
     ]
 
     const selectInputFile = async () => {
         try {
             const selected = await open({
                 filters: [{
-                    name: '视频文件',
+                    name: t('videoTools.filterVideo'),
                     extensions: ['mp4', 'avi', 'mov', 'mkv', 'wmv', 'flv', 'webm']
                 }]
             })
@@ -103,7 +103,7 @@ export default function VideoTools() {
 
             const selected = await save({
                 filters: [{
-                    name: '输出文件',
+                    name: t('videoTools.filterOutput'),
                     extensions: extensions[activeTool]
                 }]
             })
@@ -119,7 +119,7 @@ export default function VideoTools() {
         try {
             const selected = await open({
                 filters: [{
-                    name: '字幕文件',
+                    name: t('videoTools.filterSubtitle'),
                     extensions: ['srt']
                 }]
             })
@@ -138,7 +138,7 @@ export default function VideoTools() {
             const selected = await open({
                 multiple: true,
                 filters: [{
-                    name: '视频文件',
+                    name: t('videoTools.filterVideo'),
                     extensions: ['mp4', 'avi', 'mov', 'mkv', 'wmv', 'flv', 'webm']
                 }]
             })
@@ -156,7 +156,7 @@ export default function VideoTools() {
     const processVideo = async () => {
         if (activeTool === 'videoinfo') {
             if (!inputFile) {
-                setResult('请选择视频文件')
+                setResult(t('videoTools.errNoVideo'))
                 return
             }
             setProcessing(true)
@@ -166,7 +166,7 @@ export default function VideoTools() {
                 setVideoInfo(info)
                 setResult(info)
             } catch (e: unknown) {
-                setResult(`错误: ${e}`)
+                setResult(t('videoTools.processFail', { msg: e }))
             } finally {
                 setProcessing(false)
             }
@@ -175,7 +175,7 @@ export default function VideoTools() {
 
         if (activeTool === 'merge') {
             if (inputFiles.length < 2 || !outputFile) {
-                setResult('请选择至少两个视频文件和一个输出位置')
+                setResult(t('videoTools.errMergeMin'))
                 return
             }
             setProcessing(true)
@@ -187,7 +187,7 @@ export default function VideoTools() {
                 })
                 setResult(response)
             } catch (e: unknown) {
-                setResult(`错误: ${e}`)
+                setResult(t('videoTools.processFail', { msg: e }))
             } finally {
                 setProcessing(false)
             }
@@ -195,7 +195,7 @@ export default function VideoTools() {
         }
 
         if (!inputFile || !outputFile) {
-            setResult('请选择输入和输出文件')
+            setResult(t('videoTools.errNoInputOutput'))
             return
         }
 
@@ -249,7 +249,7 @@ export default function VideoTools() {
 
                 case 'burn_subtitle': {
                     if (!subtitleFile) {
-                        setResult('请选择 SRT 字幕文件')
+                        setResult(t('videoTools.errNoSubtitle'))
                         return
                     }
                     response = await invoke<string>('burn_subtitle', {
@@ -272,12 +272,12 @@ export default function VideoTools() {
                     break
 
                 default:
-                    throw new Error('未知工具')
+                    throw new Error(t('videoTools.errUnknown'))
             }
 
             setResult(response)
         } catch (e: unknown) {
-            setResult(`错误: ${e}`)
+            setResult(t('videoTools.processFail', { msg: e }))
         } finally {
             setProcessing(false)
         }
@@ -292,9 +292,9 @@ export default function VideoTools() {
                         className="flex items-center gap-2 text-slate-600 hover:text-slate-900 transition-colors"
                     >
                         <ArrowLeft size={20} />
-                        <span className="font-medium">返回首页</span>
+                        <span className="font-medium">{t('common.backHome')}</span>
                     </button>
-                    <h1 className="text-lg font-bold text-slate-800">视频工具箱</h1>
+                    <h1 className="text-lg font-bold text-slate-800">{t('videoTools.title')}</h1>
                     <div className="w-16"></div>
                 </div>
             </header>
@@ -332,16 +332,16 @@ export default function VideoTools() {
                     {/* 工具说明 */}
                     <div className="mb-6 p-4 bg-slate-50 rounded-xl">
                         <h2 className="font-semibold text-slate-800 mb-2">
-                            {tools.find(t => t.id === activeTool)?.label}
+                            {tools.find(tool => tool.id === activeTool)?.label}
                         </h2>
                         <p className="text-sm text-slate-600">
-                            {activeTool === 'compress' && '压缩视频文件，减小文件大小，同时保持较好的画质'}
-                            {activeTool === 'convert' && '转换视频格式，支持MP4、AVI、MOV、MKV等常见格式'}
-                            {activeTool === 'gif' && '将视频转换为GIF动图，可设置帧率和尺寸'}
-                            {activeTool === 'segment' && '截取视频片段，提取指定时间段的内容'}
-                            {activeTool === 'audio' && '从视频中提取音频，保存为MP3、WAV等格式'}
-                            {activeTool === 'merge' && '将多个视频文件合并为一个，无需重新编码'}
-                            {activeTool === 'videoinfo' && '查看视频的详细信息，包括编码、分辨率、时长、比特率等'}
+                            {activeTool === 'compress' && t('videoTools.descCompress')}
+                            {activeTool === 'convert' && t('videoTools.descConvert')}
+                            {activeTool === 'gif' && t('videoTools.descGif')}
+                            {activeTool === 'segment' && t('videoTools.descSegment')}
+                            {activeTool === 'audio' && t('videoTools.descAudio')}
+                            {activeTool === 'merge' && t('videoTools.descMerge')}
+                            {activeTool === 'videoinfo' && t('videoTools.descVideoinfo')}
                         </p>
                     </div>
 
@@ -349,7 +349,7 @@ export default function VideoTools() {
                     <div className="grid md:grid-cols-2 gap-6 mb-8">
                         <div>
                             <label className="block text-sm font-medium text-slate-700 mb-2">
-                                {activeTool === 'merge' ? '输入视频（可多选）' : '输入视频'}
+                                {activeTool === 'merge' ? t('videoTools.inputLabelMulti') : t('videoTools.inputLabel')}
                             </label>
                             <button
                                 onClick={activeTool === 'merge' ? selectMultipleInputFiles : selectInputFile}
@@ -360,14 +360,14 @@ export default function VideoTools() {
                                     <div>
                                         <p className="font-medium text-slate-700">
                                             {activeTool === 'merge'
-                                                ? (inputFiles.length > 0 ? `已选择 ${inputFiles.length} 个文件` : '选择视频文件')
-                                                : (inputFile ? inputFile.split(/[/\\\\]/).pop() : '选择视频文件')
+                                                ? (inputFiles.length > 0 ? t('videoTools.selectedCount', { count: inputFiles.length }) : t('videoTools.selectVideoFile'))
+                                                : (inputFile ? inputFile.split(/[/\\]/).pop() : t('videoTools.selectVideoFile'))
                                             }
                                         </p>
                                         <p className="text-sm text-slate-500">
                                             {activeTool === 'merge'
-                                                ? (inputFiles.length > 0 ? inputFiles.map(f => f.split(/[/\\\\]/).pop()).join(', ') : '点击选择多个视频文件')
-                                                : (inputFile || '点击选择 .mp4, .avi, .mov 等视频文件')
+                                                ? (inputFiles.length > 0 ? inputFiles.map(f => f.split(/[/\\]/).pop()).join(', ') : t('videoTools.clickSelectMulti'))
+                                                : (inputFile || t('videoTools.clickSelectVideo'))
                                             }
                                         </p>
                                     </div>
@@ -377,7 +377,7 @@ export default function VideoTools() {
 
                         {activeTool !== 'videoinfo' && (
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 mb-2">输出文件</label>
+                                <label className="block text-sm font-medium text-slate-700 mb-2">{t('videoTools.outputLabel')}</label>
                                 <button
                                     onClick={selectOutputFile}
                                     className="w-full p-4 border-2 border-dashed border-slate-300 rounded-xl hover:border-rose-500 transition-colors text-left"
@@ -386,10 +386,10 @@ export default function VideoTools() {
                                         <VideoCamera size={24} className="text-slate-400" />
                                         <div>
                                             <p className="font-medium text-slate-700">
-                                                {outputFile ? outputFile.split(/[/\\\\]/).pop() : '选择输出位置'}
+                                                {outputFile ? outputFile.split(/[/\\\\]/).pop() : t('common.selectOutput')}
                                             </p>
                                             <p className="text-sm text-slate-500">
-                                                {outputFile || '点击选择保存位置'}
+                                                {outputFile || t('videoTools.outputClick')}
                                             </p>
                                         </div>
                                     </div>
@@ -401,7 +401,7 @@ export default function VideoTools() {
                     {/* 视频预览 */}
                     {inputFile && (
                         <div className="mb-6">
-                            <PreviewPanel title="视频预览">
+                            <PreviewPanel title={t('videoTools.preview')}>
                                 <MediaPreview filePath={inputFile} fileName={inputFile.split(/[/\\\\]/).pop() || ''} type="video" />
                             </PreviewPanel>
                         </div>
@@ -409,20 +409,20 @@ export default function VideoTools() {
 
                     {/* 参数配置 */}
                     <div className="mb-8 p-6 bg-white rounded-2xl border border-slate-200">
-                        <h3 className="font-semibold text-slate-800 mb-4">参数配置</h3>
+                        <h3 className="font-semibold text-slate-800 mb-4">{t('videoTools.paramsTitle')}</h3>
 
                         {/* 压缩参数 */}
                         {activeTool === 'compress' && (
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 mb-2">压缩质量</label>
+                                <label className="block text-sm font-medium text-slate-700 mb-2">{t('videoTools.qualityLabel')}</label>
                                 <select
                                     value={quality}
                                     onChange={(e) => setQuality(e.target.value)}
                                     className="w-full p-2 border border-slate-200 rounded-lg"
                                 >
-                                    <option value="high">高质量（文件较大）</option>
-                                    <option value="medium">中等质量（推荐）</option>
-                                    <option value="low">低质量（文件较小）</option>
+                                    <option value="high">{t('videoTools.qualityHigh')}</option>
+                                    <option value="medium">{t('videoTools.qualityMedium')}</option>
+                                    <option value="low">{t('videoTools.qualityLow')}</option>
                                 </select>
                             </div>
                         )}
@@ -430,7 +430,7 @@ export default function VideoTools() {
                         {/* 格式转换参数 */}
                         {activeTool === 'convert' && (
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 mb-2">目标格式</label>
+                                <label className="block text-sm font-medium text-slate-700 mb-2">{t('videoTools.targetFormat')}</label>
                                 <select
                                     value={format}
                                     onChange={(e) => setFormat(e.target.value)}
@@ -449,7 +449,7 @@ export default function VideoTools() {
                         {activeTool === 'gif' && (
                             <div className="grid md:grid-cols-2 gap-6">
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-2">帧率 (FPS)</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-2">{t('videoTools.fpsLabel')}</label>
                                     <input
                                         type="number"
                                         min="1"
@@ -460,7 +460,7 @@ export default function VideoTools() {
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-2">宽度 (像素)</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-2">{t('videoTools.widthLabel')}</label>
                                     <input
                                         type="number"
                                         min="100"
@@ -477,7 +477,7 @@ export default function VideoTools() {
                         {activeTool === 'segment' && (
                             <div className="grid md:grid-cols-2 gap-6">
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-2">开始时间</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-2">{t('videoTools.startTimeLabel')}</label>
                                     <input
                                         type="text"
                                         placeholder="00:00:00"
@@ -487,7 +487,7 @@ export default function VideoTools() {
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-2">结束时间</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-2">{t('videoTools.endTimeLabel')}</label>
                                     <input
                                         type="text"
                                         placeholder="00:00:10"
@@ -502,14 +502,14 @@ export default function VideoTools() {
                         {/* 音频参数 */}
                         {activeTool === 'audio' && (
                             <p className="text-sm text-slate-600">
-                                将从视频中提取音频，保存为MP3格式
+                                {t('videoTools.audioHint')}
                             </p>
                         )}
 
                         {/* 合并参数 */}
                         {activeTool === 'merge' && (
                             <p className="text-sm text-slate-600">
-                                选择多个视频文件，将它们按顺序合并为一个文件。无需重新编码，速度快。
+                                {t('videoTools.mergeHint')}
                             </p>
                         )}
 
@@ -517,22 +517,22 @@ export default function VideoTools() {
                         {activeTool === 'burn_subtitle' && (
                             <div className="space-y-4">
                                 <p className="text-sm text-slate-600">
-                                    将 SRT 字幕烧录到视频中，支持自定义字体大小和位置。
+                                    {t('videoTools.burnSubtitleHint')}
                                 </p>
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-2">SRT 字幕文件</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-2">{t('videoTools.srtFileLabel')}</label>
                                     <button
                                         onClick={selectSubtitleFile}
                                         className="w-full p-3 border border-slate-200 rounded-lg text-left hover:border-amber-400 transition-colors"
                                     >
                                         <span className={subtitleFile ? 'text-slate-800' : 'text-slate-400'}>
-                                            {subtitleFile ? subtitleFile.split(/[/\\]/).pop() : '选择 .srt 字幕文件'}
+                                            {subtitleFile ? subtitleFile.split(/[/\\]/).pop() : t('videoTools.selectSrt')}
                                         </span>
                                     </button>
                                 </div>
                                 <div className="grid md:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-sm font-medium text-slate-700 mb-2">字体大小</label>
+                                        <label className="block text-sm font-medium text-slate-700 mb-2">{t('videoTools.fontSizeLabel')}</label>
                                         <input
                                             type="number"
                                             min={12}
@@ -543,7 +543,7 @@ export default function VideoTools() {
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-slate-700 mb-2">底部蒙版高度（定位字幕）</label>
+                                        <label className="block text-sm font-medium text-slate-700 mb-2">{t('videoTools.bottomMaskSubtitleLabel')}</label>
                                         <input
                                             type="number"
                                             min={0}
@@ -560,11 +560,11 @@ export default function VideoTools() {
                         {activeTool === 'add_mask' && (
                             <div className="space-y-4">
                                 <p className="text-sm text-slate-600">
-                                    为视频添加黑色上下蒙版（letterbox），用于统一画面比例或预留字幕空间。
+                                    {t('videoTools.addMaskHint')}
                                 </p>
                                 <div className="grid md:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-sm font-medium text-slate-700 mb-2">顶部蒙版高度（像素）</label>
+                                        <label className="block text-sm font-medium text-slate-700 mb-2">{t('videoTools.topMaskLabel')}</label>
                                         <input
                                             type="number"
                                             min={0}
@@ -574,7 +574,7 @@ export default function VideoTools() {
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-slate-700 mb-2">底部蒙版高度（像素）</label>
+                                        <label className="block text-sm font-medium text-slate-700 mb-2">{t('videoTools.bottomMaskLabel')}</label>
                                         <input
                                             type="number"
                                             min={0}
@@ -590,7 +590,7 @@ export default function VideoTools() {
                         {/* 视频信息 */}
                         {activeTool === 'videoinfo' && (
                             <p className="text-sm text-slate-600">
-                                选择视频文件后点击「获取信息」查看详细参数
+                                {t('videoTools.videoinfoHint')}
                             </p>
                         )}
                     </div>
@@ -609,20 +609,20 @@ export default function VideoTools() {
                         {processing ? (
                             <>
                                 <Spinner size={20} className="animate-spin" />
-                                处理中...
+                                {t('common.processing')}
                             </>
                         ) : (
                             <>
                                 <VideoCamera size={20} />
-                                {activeTool === 'compress' && '压缩视频'}
-                                {activeTool === 'convert' && '转换格式'}
-                                {activeTool === 'gif' && '生成GIF'}
-                                {activeTool === 'segment' && '截取片段'}
-                                {activeTool === 'audio' && '提取音频'}
-                                {activeTool === 'merge' && '合并视频'}
-                                {activeTool === 'burn_subtitle' && '烧录字幕'}
-                                {activeTool === 'add_mask' && '添加蒙版'}
-                                {activeTool === 'videoinfo' && '获取信息'}
+                                {activeTool === 'compress' && t('videoTools.btnCompress')}
+                                {activeTool === 'convert' && t('videoTools.btnConvert')}
+                                {activeTool === 'gif' && t('videoTools.btnGif')}
+                                {activeTool === 'segment' && t('videoTools.btnSegment')}
+                                {activeTool === 'audio' && t('videoTools.btnAudio')}
+                                {activeTool === 'merge' && t('videoTools.btnMerge')}
+                                {activeTool === 'burn_subtitle' && t('videoTools.btnBurnSubtitle')}
+                                {activeTool === 'add_mask' && t('videoTools.btnAddMask')}
+                                {activeTool === 'videoinfo' && t('videoTools.btnVideoinfo')}
                             </>
                         )}
                     </button>
@@ -632,13 +632,13 @@ export default function VideoTools() {
                         <motion.div
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className={`mt-6 p-4 rounded-xl ${result.startsWith('错误')
+                            className={`mt-6 p-4 rounded-xl ${result.startsWith(t('videoTools.errorPrefix'))
                                 ? 'bg-red-50 border border-red-200 text-red-700'
                                 : 'bg-green-50 border border-green-200 text-green-700'
                                 }`}
                         >
                             <div className="flex items-center gap-2">
-                                {result.startsWith('错误') ? (
+                                {result.startsWith(t('videoTools.errorPrefix')) ? (
                                     <Scissors size={20} />
                                 ) : (
                                     <CheckCircle size={20} />
@@ -650,33 +650,33 @@ export default function VideoTools() {
 
                     {/* 使用说明 */}
                     <div className="mt-8 p-6 bg-gradient-to-r from-rose-50 to-pink-50 rounded-2xl border border-rose-200">
-                        <h3 className="font-semibold text-slate-800 mb-4">使用说明</h3>
+                        <h3 className="font-semibold text-slate-800 mb-4">{t('videoTools.usageTitle')}</h3>
                         <ul className="text-sm text-slate-600 space-y-2">
                             {activeTool === 'merge' ? (
                                 <>
-                                    <li>• 点击输入区域选择多个视频文件（按住Ctrl多选）</li>
-                                    <li>• 选择输出文件位置</li>
-                                    <li>• 点击「合并视频」按钮</li>
-                                    <li>• 等待合并完成</li>
+                                    <li>• {t('videoTools.usageMerge1')}</li>
+                                    <li>• {t('videoTools.usageMerge2')}</li>
+                                    <li>• {t('videoTools.usageMerge3')}</li>
+                                    <li>• {t('videoTools.usageMerge4')}</li>
                                 </>
                             ) : activeTool === 'videoinfo' ? (
                                 <>
-                                    <li>• 选择要查看信息的视频文件</li>
-                                    <li>• 点击「获取信息」按钮</li>
-                                    <li>• 查看视频编码、分辨率、时长等详细参数</li>
+                                    <li>• {t('videoTools.usageInfo1')}</li>
+                                    <li>• {t('videoTools.usageInfo2')}</li>
+                                    <li>• {t('videoTools.usageInfo3')}</li>
                                 </>
                             ) : (
                                 <>
-                                    <li>• 选择要处理的视频文件</li>
-                                    <li>• 选择输出文件位置</li>
-                                    <li>• 根据需要配置参数</li>
-                                    <li>• 点击处理按钮</li>
-                                    <li>• 等待处理完成</li>
+                                    <li>• {t('videoTools.usage1')}</li>
+                                    <li>• {t('videoTools.usage2')}</li>
+                                    <li>• {t('videoTools.usage3')}</li>
+                                    <li>• {t('videoTools.usage4')}</li>
+                                    <li>• {t('videoTools.usage5')}</li>
                                 </>
                             )}
                         </ul>
                         <p className="mt-4 text-xs text-slate-500">
-                            注意：视频处理功能需要安装FFmpeg。请从 ffmpeg.org/download.html 下载并安装
+                            {t('videoTools.ffmpegNote')}
                         </p>
                     </div>
                 </div>
