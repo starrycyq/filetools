@@ -195,11 +195,18 @@ if ((Test-Path (Join-Path $loDir "program\soffice.exe")) -and -not $Force) {
         Write-Host "  msiexec $msiArgs" -ForegroundColor DarkGray
         Start-Process msiexec -ArgumentList $msiArgs -Wait -NoNewWindow
         Start-Sleep -Seconds 5
-        # 复制 program 目录
-        $loProgram = Join-Path $loInstallDir "program"
-        if (Test-Path (Join-Path $loProgram "soffice.exe")) {
-            Copy-Item $loProgram $loDir -Recurse -Force
-            Write-Host "  ✓ LibreOffice program 目录已复制" -ForegroundColor Green
+        # 复制整个 LibreOffice 安装目录（program + share + presets 等）
+        if (Test-Path (Join-Path $loInstallDir "program\soffice.exe")) {
+            # 复制除 help/readmes 外的所有目录（减小体积）
+            $loDirs = @("program", "share", "presets")
+            foreach ($d in $loDirs) {
+                $src = Join-Path $loInstallDir $d
+                if (Test-Path $src) {
+                    Copy-Item $src (Join-Path $loDir $d) -Recurse -Force
+                    Write-Host "  ✓ $d 目录已复制" -ForegroundColor Green
+                }
+            }
+            Write-Host "  ✓ LibreOffice 便携版组装完成" -ForegroundColor Green
         } else {
             Write-Host "  ✗ soffice.exe 未找到，请手动安装 LibreOffice 并将 program 目录放入 $loDir" -ForegroundColor Red
         }
