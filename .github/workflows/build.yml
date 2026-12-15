@@ -30,6 +30,9 @@ jobs:
       - name: Build frontend
         run: cd web && npm run build
 
+      - name: Install root dependencies (for tauri CLI)
+        run: npm install
+
       - name: Create resource directories (for tauri-build)
         shell: pwsh
         run: |
@@ -38,8 +41,8 @@ jobs:
             New-Item -ItemType Directory -Path "tools-bundle/packed/$d" -Force | Out-Null
           }
 
-      - name: Build Rust release
-        run: cd src-tauri && cargo build --release
+      - name: Build with tauri (embeds frontend)
+        run: npx tauri build --no-bundle
 
       - name: Download bundled tools
         shell: pwsh
@@ -67,9 +70,6 @@ jobs:
           name: filetools-release
           path: release/
           retention-days: 90
-
-      - name: Install root dependencies (for tauri CLI)
-        run: npm install
 
       - name: Install Inno Setup
         if: startsWith(github.ref, 'refs/tags/')
