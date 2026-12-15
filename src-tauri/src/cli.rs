@@ -126,6 +126,18 @@ fn cmd_help(module: Option<&str>, command: Option<&str>) {
             println!("        --help <模块> <命令>  工具详情");
             println!("[/PROTOCOL]");
             println!();
+            println!("[TUTORIAL]");
+            println!("  参数格式: key=value，路径含空格时用引号包裹整个参数");
+            println!("    例: filetools.exe pdf extract_pdf_text input=\"C:\\my file.pdf\" output=\"C:\\out.txt\"");
+            println!("  多文件参数: 逗号分隔或重复key");
+            println!("    例: filetools.exe pdf merge_pdfs files=a.pdf,b.pdf output=merged.pdf");
+            println!("    例: filetools.exe pdf merge_pdfs files=a.pdf files=b.pdf output=merged.pdf");
+            println!("  斜杠简写: 模块/命令 合并为一个参数");
+            println!("    例: filetools.exe pdf/merge_pdfs files=a.pdf,b.pdf output=merged.pdf");
+            println!("  调用方式: 直接传参数即进CLI模式（无需 --cli）");
+            println!("    例: filetools.exe --handshake");
+            println!("[/TUTORIAL]");
+            println!();
             println!("[MODULES]");
             println!("  pdf        11个工具  PDF处理(合并/拆分/压缩/旋转/水印/加密/OCR)");
             println!("  image      16个工具  图片处理(压缩/裁剪/旋转/水印/滤镜/拼接)");
@@ -968,7 +980,7 @@ fn help_whisper_detail(cmd: &str) {
 }
 
 fn help_tools_list() {
-    println!("[tools] 2个工具");
+    println!("[tools] 1个工具");
     println!("  check_external_tools  检测外部工具状态");
     println!();
     println!("  用法: filetools.exe --help tools <命令>");

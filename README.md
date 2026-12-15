@@ -186,23 +186,78 @@ filetools/
 
 ## CLI 模式
 
-FileTools 同时支持命令行模式，可与 AI Agent 集成：
+FileTools 同时支持命令行模式，可与 AI Agent 集成。带参数启动 exe 即进入 CLI 模式（无需 `--cli` 开关），无参数启动则是 GUI 图形界面。
+
+### 基本用法
 
 ```bash
-# 查看帮助
+# 查看帮助（三层：模块列表 → 模块内工具 → 工具详情）
 filetools.exe --help
+filetools.exe --help pdf
+filetools.exe --help pdf merge_pdfs
 
+# 握手（AI Agent 发现工具）
+filetools.exe --handshake
+```
+
+### 命令格式
+
+```bash
+filetools.exe <模块> <命令> key=value ...
+# 或斜杠简写
+filetools.exe <模块>/<命令> key=value ...
+```
+
+### 输出协议
+
+每行输出一条，以标签开头：
+
+| 标签 | 含义 |
+|------|------|
+| `[ok]` | 成功，后跟结果或 JSON |
+| `[err]` | 失败，后跟错误信息 |
+| `[progress]` | 进度更新 |
+
+### 参数规则
+
+- **路径含空格**：整个参数用引号包裹 → `input="C:\my file.pdf"`
+- **多文件**：逗号分隔或重复 key → `files=a.pdf,b.pdf` 或 `files=a.pdf files=b.pdf`
+- **可选参数**：省略时用默认值，详见 `--help <模块> <命令>`
+
+### 常用示例
+
+```bash
 # PDF 合并
-filetools.exe pdf/merge_pdfs files=a.pdf,b.pdf output=merged.pdf
+filetools.exe pdf merge_pdfs files=a.pdf,b.pdf output=merged.pdf
+
+# PDF 提取文字（图片PDF自动失败提示）
+filetools.exe pdf extract_pdf_text input=doc.pdf output=doc.txt
 
 # 图片压缩
-filetools.exe image/compress_images files=photo.jpg output_dir=./out quality=80
+filetools.exe image compress_images files=photo.jpg output_dir=./out quality=80
 
-# 文件哈希
-filetools.exe file/get_file_hash input=document.pdf algorithm=sha256
+# Word/Excel/PPT 转 PDF（内置 LibreOffice）
+filetools.exe office word_to_pdf input=doc.docx output=doc.pdf
 
-# 视频信息
-filetools.exe video/get_video_info input=video.mp4
+# OCR：图片转文字 / PDF 整本识别
+filetools.exe ocr image_to_text input=scan.png output=result.txt lang=ch
+filetools.exe ocr pdf_ocr input=book.pdf output=book.txt lang=ch dpi=150
+
+# 语音转字幕（内置 Whisper base 模型）
+filetools.exe whisper transcribe input=audio.wav output=sub.srt model_size=base language=zh
+
+# 视频提取音频（流复制，无损快）
+filetools.exe video extract_audio input=video.mp4 output=audio.aac
+
+# 压缩解压（内置 7-Zip）
+filetools.exe file compress_file input=folder output=arc.7z format=7z
+filetools.exe file extract_archive input=arc.7z output_dir=./out
+
+# 编码转换（GBK → UTF-8）
+filetools.exe text convert_encoding input=gbk.txt output=utf8.txt from=gbk to=utf-8
+
+# 工具状态自检
+filetools.exe tools check_external_tools
 ```
 
 ## 贡献
