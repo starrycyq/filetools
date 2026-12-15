@@ -26,7 +26,12 @@ fn main() {
         cli::run(args);
     } else {
         // GUI 模式：禁用 WebView2 代理（应用加载本地内容，不需要代理，避免代理软件导致白屏）
-        std::env::set_var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--no-proxy-server");
+        let mut browser_args = "--no-proxy-server".to_string();
+        // 可选：设置 FILETOOLS_DEBUG_PORT 环境变量开启远程调试（用于自动化测试）
+        if let Ok(port) = std::env::var("FILETOOLS_DEBUG_PORT") {
+            browser_args.push_str(&format!(" --remote-debugging-port={}", port));
+        }
+        std::env::set_var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", &browser_args);
         app_lib::run();
     }
 }
