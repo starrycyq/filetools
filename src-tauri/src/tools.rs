@@ -7,12 +7,14 @@ static TOOL_CACHE: OnceLock<HashMap<String, String>> = OnceLock::new();
 
 /// Windows 下隐藏控制台窗口：GUI 模式调用外部命令（Python/ffmpeg/7z 等）不弹窗
 #[cfg(windows)]
-fn hide_console(cmd: std::process::Command) -> std::process::Command {
-    cmd.creation_flags(0x08000000) // CREATE_NO_WINDOW
+pub fn hide_console(mut cmd: std::process::Command) -> std::process::Command {
+    use std::os::windows::process::CommandExt;
+    cmd.creation_flags(0x08000000); // CREATE_NO_WINDOW
+    cmd
 }
 
 #[cfg(not(windows))]
-fn hide_console(cmd: std::process::Command) -> std::process::Command {
+pub fn hide_console(cmd: std::process::Command) -> std::process::Command {
     cmd
 }
 
